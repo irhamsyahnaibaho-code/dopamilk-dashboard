@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf-autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{
   --navy:#17275E; --navy-2:#223784; --orange:#F5A524; --orange-dk:#D98A0E;
@@ -809,7 +809,7 @@ $('#tpl').addEventListener('input', () => { renderGel(); renderUnik(); });
 /* ---------------- PESANAN HARIAN ---------------- */
 state.orderRows = [];
 state.poSel = '';
-state.poTanggal = new Date().toISOString().slice(0,10);
+state.poTanggal = todayISO();
 state.rwGel = 'all';
 
 function blankRow(){ return { pemesan:'', menu_id:'', jumlah:1, bayar:'Belum bayar' }; }
@@ -888,12 +888,12 @@ async function loadTodayList(){
   if (!state.poSel) { tb.innerHTML=''; $('#empty-po-today').classList.add('hidden'); $('#po-today-sub').textContent='Belum ada halaqoh dipilih.'; return; }
   const { data, error } = await sb.from('pndi_pesanan').select('*').eq('penugasan_id', state.poSel).eq('tanggal', state.poTanggal).order('id');
   if (error) { console.error(error); return; }
-  const menuMap = new Map(state.menuAll.map(m => [m.id, m]));
+  const menuMap = new Map(state.menuAll.map(m => [Number(m.id), m]));
   tb.innerHTML = '';
   $('#empty-po-today').classList.toggle('hidden', (data||[]).length > 0);
   let totalCup = 0, totalRp = 0;
   (data||[]).forEach(row => {
-    const m = menuMap.get(row.menu_id) || {};
+    const m = menuMap.get(Number(row.menu_id)) || {};
     totalCup += row.jumlah; totalRp += (m.harga||0) * row.jumlah;
     const tr = document.createElement('tr');
     tr.append(td(row.pemesan,'nm'), td(m.nama||'—'), td(row.jumlah,'num'));
@@ -1037,8 +1037,21 @@ function renderRiwPoChips(){
   state.gelombang.forEach(g => box.appendChild(mk(String(g.nomor), 'Gel '+g.nomor, g)));
 }
 
+/* Supabase hanya mengirim maks. 1000 baris per permintaan, jadi ambil per halaman sampai habis */
+async function fetchAll(table){
+  const PAGE = 1000; let from = 0, all = [];
+  for (let i = 0; i < 200; i++) {
+    const { data, error } = await sb.from(table).select('*').order('id', { ascending:true }).range(from, from + PAGE - 1);
+    if (error) return { data:null, error };
+    all = all.concat(data || []);
+    if (!data || data.length < PAGE) break;
+    from += PAGE;
+  }
+  return { data: all, error: null };
+}
+
 async function loadLaporan(){
-  const { data, error } = await sb.from('pndi_pesanan').select('*').limit(5000);
+  const { data, error } = await fetchAll('pndi_pesanan');
   if (error) { console.error(error); return; }
   state.lapPesanan = data || [];
   renderRiwayatPesanan();
@@ -1046,10 +1059,10 @@ async function loadLaporan(){
 }
 
 function renderRiwayatPesanan(){
-  const menuMap = new Map(state.menuAll.map(m => [m.id, m]));
+  const menuMap = new Map(state.menuAll.map(m => [Number(m.id), m]));
   const all = (state.lapPesanan||[]).map(p => {
     const info = state.rows.find(r => r.id === p.penugasan_id) || {};
-    const m = menuMap.get(p.menu_id) || {};
+    const m = menuMap.get(Number(p.menu_id)) || {};
     return { ...p, gelombang: info.gelombang, kelompok: info.kelompok, musyrif: info.nama, menuNama: m.nama || 'Menu dihapus' };
   }).sort((a,b) => (b.tanggal||'').localeCompare(a.tanggal||'') || b.id - a.id);
   const q = state.riwPoQ.toLowerCase();
@@ -1076,7 +1089,7 @@ state.channels = [];
 state.penjualan = [];
 state.pjTipe = 'outlet';
 state.pjRentang = 'harian';
-state.pjAnchor = new Date().toISOString().slice(0,10);
+state.pjAnchor = todayISO();
 
 async function loadChannels(){
   const { data, error } = await sb.from('sales_channels').select('*').order('tipe').order('nama');
@@ -1084,7 +1097,7 @@ async function loadChannels(){
   state.channels = data || [];
 }
 async function loadPenjualan(){
-  const { data, error } = await sb.from('penjualan_harian').select('*').order('tanggal', { ascending:false }).limit(5000);
+  const { data, error } = await fetchAll('penjualan_harian');
   if (error) { console.error(error); return; }
   state.penjualan = data || [];
 }
@@ -1304,6 +1317,10 @@ async function submitPenjualan(){
     const dup = state.penjualan.filter(p => p.jenis_harga === 'tim' && String(p.pembeli_tim || '').trim().toLowerCase() === timNama.toLowerCase() && p.tanggal >= ws && p.tanggal <= we);
     if (dup.length && !confirm(timNama + ' sudah memakai jatah Tim minggu ini (' + dup.map(p => fmtIDShort(p.tanggal) + ', ' + p.jumlah + ' cup').join('; ') + ').\n\nTetap simpan sebagai pembelian jatah Tim lagi?')) return;
   }
+  if (tanggal !== todayISO() && !confirm('Tanggal yang dipilih ' + fmtIDShort(tanggal) + ', BUKAN hari ini (' + fmtIDShort(todayISO()) + ').\n\nTetap simpan dengan tanggal itu?')) return;
+  await loadPenjualan();
+  const kembar = tim ? [] : state.penjualan.filter(p => p.tanggal === tanggal && Number(p.channel_id) === Number(channelId) && Number(p.menu_id) === Number(menuId) && Number(p.jumlah) === jumlah && (p.metode_bayar || '') === bayar && !p.jenis_harga);
+  if (kembar.length && !confirm('Sudah ada catatan yang sama persis hari ini (channel, menu, jumlah, dan cara bayar sama).\n\nTetap simpan lagi? Pilih Batal kalau ini tidak sengaja dobel.')) return;
   const payload = {
     tanggal, channel_id: Number(channelId), menu_id: Number(menuId), jumlah,
     harga_satuan: tim ? HARGA_TIM : (m.harga || 0), metode_bayar: bayar, catatan,
@@ -1352,6 +1369,7 @@ function startOfWeek(d){ const x = new Date(d); const day = (x.getDay()+6)%7; x.
 function endOfWeek(d){ const x = startOfWeek(d); x.setDate(x.getDate()+6); return x; }
 function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
 function endOfMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0); }
+function todayISO(){ return toISO(new Date()); }
 function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtIDShort(iso){ return new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }
 
@@ -1380,7 +1398,7 @@ function diskonKet(r){
 }
 
 function gabunganRows(){
-  const menuMap = new Map(state.menuAll.map(m => [m.id, m]));
+  const menuMap = new Map(state.menuAll.map(m => [Number(m.id), m]));
   const pj = state.penjualan.map(r => {
     const ch = channelOf(r.channel_id);
     const sub = Number(r.total ?? ((r.jumlah||0) * (r.harga_satuan||0)));
@@ -1392,7 +1410,7 @@ function gabunganRows(){
   });
   const pndi = (state.lapPesanan||[]).map(p => {
     const info = state.rows.find(x => x.id === p.penugasan_id) || {};
-    const m = menuMap.get(p.menu_id) || {};
+    const m = menuMap.get(Number(p.menu_id)) || {};
     return { id:'pndi-'+p.id, _src:'pndi', _rawId:p.id, tanggal:p.tanggal, chTipe:'pndi',
       chNama:'PNDI · Gel '+(info.gelombang??'?')+' Halaqoh '+(info.kelompok??'?'),
       menuNama: m.nama || 'Menu dihapus', jumlah:p.jumlah, total:(m.harga||0)*p.jumlah,
@@ -1471,10 +1489,17 @@ function renderPenjualan(){
 }
 
 function downloadPenjualanPdf(){
+  if (!(window.jspdf && window.jspdf.jsPDF)) { alert('Pustaka PDF belum termuat (cek koneksi internet), lalu muat ulang halaman (Ctrl+F5) dan coba lagi.'); return; }
+  try { buatPdfPenjualan(); }
+  catch (e) { console.error(e); alert('Gagal membuat PDF: ' + (e && e.message ? e.message : e)); }
+}
+
+function buatPdfPenjualan(){
   const range = computeRange();
   const rows = gabunganInRange(range).sort((a,b) => a.tanggal.localeCompare(b.tanggal));
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
+  if (typeof doc.autoTable !== 'function') throw new Error('Pustaka tabel PDF (autotable) belum termuat. Muat ulang halaman dengan Ctrl+F5.');
   const navy = [23,39,94], orange = [245,165,36];
 
   doc.setFillColor(...navy); doc.rect(0,0,210,24,'F');
