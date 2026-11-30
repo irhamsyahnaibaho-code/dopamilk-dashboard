@@ -425,8 +425,13 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
             <button data-r="harian" class="on">Harian</button>
             <button data-r="mingguan">Mingguan</button>
             <button data-r="bulanan">Bulanan</button>
+            <button data-r="kustom">Kustom</button>
           </div>
           <input type="date" id="pj-anchor">
+          <span id="pj-kustom" class="hidden" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <label style="font-size:13px;font-weight:600;color:var(--ink-soft)">Dari <input type="date" id="pj-dari"></label>
+            <label style="font-size:13px;font-weight:600;color:var(--ink-soft)">Sampai <input type="date" id="pj-sampai"></label>
+          </span>
           <span id="pj-range-label" style="font-size:13px;color:var(--ink-soft);font-weight:600"></span>
           <span style="flex:1"></span>
           <button type="button" class="btn-sm" id="pj-pdf">⬇ Download PDF</button>
@@ -1090,6 +1095,8 @@ state.penjualan = [];
 state.pjTipe = 'outlet';
 state.pjRentang = 'harian';
 state.pjAnchor = todayISO();
+state.pjDari = '';
+state.pjSampai = '';
 
 async function loadChannels(){
   const { data, error } = await sb.from('sales_channels').select('*').order('tipe').order('nama');
@@ -1208,9 +1215,23 @@ async function initPenjualan(){
   $$('#pj-rentang button').forEach(b => b.addEventListener('click', () => {
     state.pjRentang = b.dataset.r;
     $$('#pj-rentang button').forEach(x => x.classList.toggle('on', x===b));
+    const kustom = state.pjRentang === 'kustom';
+    $('#pj-anchor').style.display = kustom ? 'none' : '';
+    $('#pj-kustom').classList.toggle('hidden', !kustom);
+    if (kustom) { const r = computeRange(); $('#pj-dari').value = r.start; $('#pj-sampai').value = r.end; state.pjDari = r.start; state.pjSampai = r.end; }
     renderPenjualan();
   }));
   $('#pj-anchor').addEventListener('change', e => { state.pjAnchor = e.target.value; renderPenjualan(); });
+  $('#pj-dari').addEventListener('change', e => {
+    state.pjDari = e.target.value || state.pjDari;
+    if (state.pjSampai && state.pjDari > state.pjSampai) { state.pjSampai = state.pjDari; $('#pj-sampai').value = state.pjSampai; }
+    renderPenjualan();
+  });
+  $('#pj-sampai').addEventListener('change', e => {
+    state.pjSampai = e.target.value || state.pjSampai;
+    if (state.pjDari && state.pjSampai < state.pjDari) { state.pjDari = state.pjSampai; $('#pj-dari').value = state.pjDari; }
+    renderPenjualan();
+  });
   $('#pj-pdf').addEventListener('click', downloadPenjualanPdf);
 
   renderPenjualan();
@@ -1374,6 +1395,13 @@ function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 function fmtIDShort(iso){ return new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }
 
 function computeRange(){
+  if (state.pjRentang === 'kustom') {
+    let a = state.pjDari || toISO(startOfWeek(new Date(todayISO() + 'T00:00:00')));
+    let b = state.pjSampai || todayISO();
+    if (a > b) { const t = a; a = b; b = t; }
+    const hari = Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5) + 1;
+    return { start: a, end: b, label: a === b ? fmtIDShort(a) : fmtIDShort(a) + ' – ' + fmtIDShort(b) + ' (' + hari + ' hari)' };
+  }
   const anchor = new Date((state.pjAnchor || toISO(new Date())) + 'T00:00:00');
   if (state.pjRentang === 'harian') return { start: toISO(anchor), end: toISO(anchor), label: fmtIDShort(toISO(anchor)) };
   if (state.pjRentang === 'mingguan') {
