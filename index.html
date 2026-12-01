@@ -431,7 +431,8 @@ const isCeo = () => !!(state.me && state.me.is_ceo);
 const canEdit = ownerId => isCeo() || (state.me && state.me.id === ownerId);
 const collabsOf = t => Array.isArray(t.collaborators) ? t.collaborators : [];
 const namesOf = ids => ids.map(profileOf).filter(Boolean).map(p => esc(p.full_name));
-const canAtt = () => !!(state.me && (state.me.is_ceo || state.me.tracks_attendance));
+const canViewAllAtt = () => !!(state.me && state.me.can_view_attendance);   // mis. CFO untuk payroll: hanya melihat
+const canAtt = () => !!(state.me && (state.me.is_ceo || state.me.tracks_attendance || state.me.can_view_attendance));
 
 /* Foto profil: simpan di folder foto/ dengan nama depan huruf kecil, mis. foto/naib.jpeg.
    Kalau fotonya tidak ada, otomatis tampil inisial. */
@@ -1191,7 +1192,7 @@ function renderAttendance() {
   const days = new Date(a.y, a.m + 1, 0).getDate();
   const st = attStats();
 
-  const picks = isCeo() ? `<div class="switcher"><span>Lihat absensi:</span>${state.profiles.filter(x => x.tracks_attendance).map(x => `
+  const picks = (isCeo() || canViewAllAtt()) ? `<div class="switcher"><span>Lihat absensi:</span>${state.profiles.filter(x => x.tracks_attendance).map(x => `
     <button class="pick" data-action="att-pick" data-id="${x.id}" aria-pressed="${x.id === p.id}">${avatar(x, 'sm')}${esc(x.full_name)}</button>`).join('')}</div>` : '';
 
   let rows = '';
@@ -1218,6 +1219,7 @@ function renderAttendance() {
       <button class="btn" data-action="att-download">Unduh Excel bulan ini</button>
     </div>
     ${picks}
+    ${editable ? '' : '<div class="notice" style="margin-bottom:12px">Mode lihat saja: kamu bisa melihat dan mengunduh Excel absensi ini (mis. untuk payroll), tapi tidak bisa mengubahnya.</div>'}
     <div class="cal-head" style="margin-top:0">
       <div class="cal-nav">
         <button class="iconbtn" data-action="att-prev" aria-label="Bulan sebelumnya">&lsaquo;</button>
