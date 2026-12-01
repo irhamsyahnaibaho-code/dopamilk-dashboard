@@ -1178,11 +1178,13 @@ function updatePjPreview(){
 
 async function loadTimNames(){
   try {
-    const { data } = await sb.from('profiles').select('full_name,show_in_team');
+    const { data } = await sb.from('profiles').select('id,full_name,show_in_team');
+    state.profNama = new Map((data || []).filter(p => p.id).map(p => [String(p.id), p.full_name || 'tanpa nama']));
     const names = (data || []).filter(p => p.full_name && p.show_in_team !== false).map(p => p.full_name);
     DOPA_FAMS.forEach(n => { if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
     const dl = $('#pj-tim-list'); dl.innerHTML = '';
     names.forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+    try { renderPenjualan(); } catch (e2) { /* nama pencatat baru muncul setelah profil termuat */ }
   } catch (e) {
     /* daftar saran saja; boleh ketik manual */
     const dl = $('#pj-tim-list'); dl.innerHTML = '';
@@ -1390,6 +1392,21 @@ function startOfWeek(d){ const x = new Date(d); const day = (x.getDay()+6)%7; x.
 function endOfWeek(d){ const x = startOfWeek(d); x.setDate(x.getDate()+6); return x; }
 function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
 function endOfMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0); }
+/* jejak input: kapan (WIB) dan siapa yang mencatat */
+const FMT_WAKTU = new Intl.DateTimeFormat('id-ID', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Jakarta' });
+const FMT_WAKTU_PENDEK = new Intl.DateTimeFormat('en-GB', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Jakarta' });
+function validWaktu(v){ if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d; }
+function namaPencatat(id){ if (!id) return ''; return (state.profNama && state.profNama.get(String(id))) || 'akun lain'; }
+function jejakInput(r){
+  const d = validWaktu(r.dicatatWaktu), n = namaPencatat(r.dicatatOleh);
+  if (!d && !n) return '';
+  return 'dicatat ' + (d ? FMT_WAKTU.format(d).replace(',', '') + ' WIB' : '') + (d && n ? ' · ' : '') + n;
+}
+function jejakInputPendek(r){
+  const d = validWaktu(r.dicatatWaktu), n = namaPencatat(r.dicatatOleh);
+  if (!d && !n) return '-';
+  return (d ? FMT_WAKTU_PENDEK.format(d).replace(',', '') : '') + (d && n ? '\n' : '') + n;
+}
 function todayISO(){ return toISO(new Date()); }
 function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtIDShort(iso){ return new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }
@@ -1434,7 +1451,8 @@ function gabunganRows(){
     return { id:'pj-'+r.id, _src:'pj', _rawId:r.id, tanggal:r.tanggal, chTipe:ch.tipe, chNama:ch.nama,
       menuNama: menuOf(r.menu_id).nama, jumlah:r.jumlah, sub, diskon, diskonKet: diskonKet(r),
       total: Math.max(0, sub - diskon), bayar:r.metode_bayar,
-      jenis: r.jenis_harga || '', pembeli: r.pembeli_tim || '' };
+      jenis: r.jenis_harga || '', pembeli: r.pembeli_tim || '',
+      dicatatWaktu: r.created_at || null, dicatatOleh: r.dicatat_oleh || null };
   });
   const pndi = (state.lapPesanan||[]).map(p => {
     const info = state.rows.find(x => x.id === p.penugasan_id) || {};
@@ -1443,7 +1461,8 @@ function gabunganRows(){
       chNama:'PNDI · Gel '+(info.gelombang??'?')+' Halaqoh '+(info.kelompok??'?'),
       menuNama: m.nama || 'Menu dihapus', jumlah:p.jumlah, total:(m.harga||0)*p.jumlah,
       sub:(m.harga||0)*p.jumlah, diskon:0, diskonKet:'', jenis:'', pembeli:'',
-      bayar: p.bayar==='Lunas QRIS' ? 'QRIS' : 'Belum bayar' };
+      bayar: p.bayar==='Lunas QRIS' ? 'QRIS' : 'Belum bayar',
+      dicatatWaktu: p.created_at || null, dicatatOleh: p.dicatat_oleh || null };
   });
   return [...pj, ...pndi];
 }
@@ -1501,7 +1520,10 @@ function renderPenjualan(){
   $('#empty-pj').classList.toggle('hidden', rows.length > 0);
   rows.forEach(r => {
     const tr = document.createElement('tr');
-    tr.append(td(fmtIDShort(r.tanggal)));
+    const dTd = td(fmtIDShort(r.tanggal));
+    const jejak = jejakInput(r);
+    if (jejak) { const sp = document.createElement('span'); sp.className = 'when'; sp.textContent = jejak; dTd.appendChild(sp); }
+    tr.append(dTd);
     const ctd = document.createElement('td'); const tag = document.createElement('span'); tag.className='chtag '+(r.chTipe==='pndi'?'mitra':r.chTipe); tag.textContent=r.chTipe; ctd.appendChild(tag); tr.appendChild(ctd);
     const dkTd = td(r.diskon>0 ? '−Rp'+fmtN(r.diskon) : '—', 'num hide-sm');
     if (r.diskonKet) { const sp=document.createElement('span'); sp.className='when'; sp.textContent=r.diskonKet; dkTd.appendChild(sp); }
@@ -1552,12 +1574,12 @@ function buatPdfPenjualan(){
 
   doc.autoTable({
     startY: 70,
-    head: [['Tanggal','Channel','Nama','Menu','Jml','Bayar','Diskon (Rp)','Total (Rp)']],
-    body: rows.map(r => [fmtIDShort(r.tanggal), r.chTipe, r.chNama, r.menuNama + (r.jenis === 'tim' ? ' (Tim' + (r.pembeli ? ': ' + r.pembeli : '') + ')' : ''), r.jumlah, r.bayar, r.diskon>0 ? '-'+fmtN(r.diskon) : '-', fmtN(r.total||0)]),
-    styles: { fontSize: 8, cellPadding: 2.5 },
+    head: [['Tanggal','Channel','Nama','Menu','Jml','Bayar','Diskon (Rp)','Total (Rp)','Dicatat (WIB)']],
+    body: rows.map(r => [fmtIDShort(r.tanggal), r.chTipe, r.chNama, r.menuNama + (r.jenis === 'tim' ? ' (Tim' + (r.pembeli ? ': ' + r.pembeli : '') + ')' : ''), r.jumlah, r.bayar, r.diskon>0 ? '-'+fmtN(r.diskon) : '-', fmtN(r.total||0), jejakInputPendek(r)]),
+    styles: { fontSize: 7.5, cellPadding: 2 },
     headStyles: { fillColor: navy, textColor: 255 },
     alternateRowStyles: { fillColor: [251,243,231] },
-    columnStyles: { 4:{halign:'right'}, 6:{halign:'right'}, 7:{halign:'right'} }
+    columnStyles: { 4:{halign:'right'}, 6:{halign:'right'}, 7:{halign:'right'}, 8:{cellWidth:24, fontSize:6.5} }
   });
 
   let y = doc.lastAutoTable.finalY + 10;
