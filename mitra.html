@@ -1538,6 +1538,33 @@ function renderPenjualan(){
   });
 }
 
+/* Ringkasan total untuk PDF: dua cara membagi total yang SAMA (cara bayar, dan channel) */
+function kelompokBayar(r){
+  const s = String(r.bayar || '').toLowerCase().trim();
+  if (s === 'qris') return 'qris';
+  if (s === 'shopeefood' || s === 'gofood') return 'market';
+  if (s === 'tunai') return 'tunai';
+  if (s === 'belum bayar') return 'belum';
+  return 'lain';
+}
+function kelompokChannel(r){
+  if (r.chTipe === 'mitra') return /salman/i.test(r.chNama || '') ? 'salman' : 'mitralain';
+  if (r.chTipe === 'event' || r.chTipe === 'outlet' || r.chTipe === 'pndi') return r.chTipe;
+  return 'lain';
+}
+function ringkasanTotal(rows){
+  const mk = () => ({ trx:0, cup:0, rp:0 });
+  const tambah = (o, r) => { o.trx++; o.cup += Number(r.jumlah||0); o.rp += Number(r.total||0); };
+  const all = mk(), bayar = {}, ch = {};
+  rows.forEach(r => {
+    tambah(all, r);
+    const b = kelompokBayar(r), c = kelompokChannel(r);
+    tambah(bayar[b] || (bayar[b] = mk()), r);
+    tambah(ch[c] || (ch[c] = mk()), r);
+  });
+  return { all, bayar, ch };
+}
+
 function downloadPenjualanPdf(){
   if (!(window.jspdf && window.jspdf.jsPDF)) { alert('Pustaka PDF belum termuat (cek koneksi internet), lalu muat ulang halaman (Ctrl+F5) dan coba lagi.'); return; }
   try { buatPdfPenjualan(); }
@@ -1564,16 +1591,52 @@ function buatPdfPenjualan(){
   let totalDiskon = 0, totalTim = 0;
   rows.forEach(r => { if (r.jenis === 'tim') totalTim += r.jumlah; totalCup += r.jumlah; totalRp += Number(r.total||0); totalDiskon += Number(r.diskon||0); if (byTipe[r.chTipe]!=null) byTipe[r.chTipe]+=Number(r.total||0); });
 
-  doc.setFontSize(10);
-  doc.text('Total transaksi: ' + rows.length, 14, 33);
-  doc.text('Total cup: ' + fmtN(totalCup), 14, 39);
-  doc.text('Total penjualan (setelah diskon): Rp' + fmtN(totalRp), 14, 45);
-  doc.text('Outlet Rp' + fmtN(byTipe.outlet) + '  ·  Event Rp' + fmtN(byTipe.event) + '  ·  Mitra Rp' + fmtN(byTipe.mitra) + '  ·  PNDI Rp' + fmtN(byTipe.pndi), 14, 51);
-  doc.text('Total diskon: Rp' + fmtN(totalDiskon), 14, 57);
-  doc.text('Jatah Tim Dopa: ' + fmtN(totalTim) + ' cup', 14, 63);
+  const rk = ringkasanTotal(rows);
+  const rp = o => 'Rp' + fmtN(o.rp);
+  const kosong = { trx:0, cup:0, rp:0 };
+  const baris = (label, o, tebal) => [{ content: label, styles: tebal ? { fontStyle:'bold' } : {} }, o.trx, fmtN(o.cup), rp(o)];
+  const seksi = label => [{ content: label, colSpan: 4, styles: { fillColor: [234,238,250], textColor: navy, fontStyle:'bold' } }];
+  const body = [];
+  body.push([{ content: 'TOTAL KESELURUHAN', styles: { fontStyle:'bold', fontSize: 10, fillColor: [253,236,200] } },
+    { content: rk.all.trx, styles: { fontStyle:'bold', fontSize: 10, fillColor: [253,236,200] } },
+    { content: fmtN(rk.all.cup), styles: { fontStyle:'bold', fontSize: 10, fillColor: [253,236,200] } },
+    { content: rp(rk.all), styles: { fontStyle:'bold', fontSize: 10, fillColor: [253,236,200] } }]);
+  body.push(seksi('Berdasarkan cara bayar'));
+  body.push(baris('Total QRIS', rk.bayar.qris || kosong));
+  body.push(baris('Total Marketplace (ShopeeFood + GoFood)', rk.bayar.market || kosong));
+  if (rk.bayar.tunai) body.push(baris('Tunai', rk.bayar.tunai));
+  if (rk.bayar.belum) body.push(baris('Belum bayar (pesanan PNDI)', rk.bayar.belum));
+  if (rk.bayar.lain) body.push(baris('Lainnya / cara bayar tidak diisi', rk.bayar.lain));
+  body.push(seksi('Berdasarkan channel'));
+  body.push(baris('Total Mitra Salman', rk.ch.salman || kosong));
+  body.push(baris('Total Event', rk.ch.event || kosong));
+  if (rk.ch.outlet) body.push(baris('Outlet', rk.ch.outlet));
+  if (rk.ch.pndi) body.push(baris('PNDI', rk.ch.pndi));
+  if (rk.ch.mitralain) body.push(baris('Mitra lain (selain Salman)', rk.ch.mitralain));
+  if (rk.ch.lain) body.push(baris('Channel lain', rk.ch.lain));
 
   doc.autoTable({
-    startY: 70,
+    startY: 30,
+    head: [['Ringkasan total', { content:'Transaksi', styles:{ halign:'right' } }, { content:'Cup', styles:{ halign:'right' } }, { content:'Total (Rp)', styles:{ halign:'right' } }]],
+    body,
+    styles: { fontSize: 9, cellPadding: 2.5 },
+    headStyles: { fillColor: navy, textColor: 255 },
+    columnStyles: { 1:{halign:'right'}, 2:{halign:'right'}, 3:{halign:'right'} }
+  });
+
+  let y = doc.lastAutoTable.finalY + 6;
+  doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(90,90,90);
+  doc.text('Cara bayar dan channel adalah dua cara membagi total yang sama, jadi tidak dijumlahkan satu sama lain.', 14, y);
+  doc.setFontSize(10); doc.setTextColor(30,30,30);
+  doc.text('Total diskon: Rp' + fmtN(totalDiskon), 14, y + 7);
+  doc.text('Jatah Tim Dopa: ' + fmtN(totalTim) + ' cup', 14, y + 13);
+  y += 22;
+  if (y > 255) { doc.addPage(); y = 20; }
+  doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(...navy);
+  doc.text('Rincian transaksi', 14, y);
+
+  doc.autoTable({
+    startY: y + 4,
     head: [['Tanggal','Channel','Nama','Menu','Jml','Bayar','Diskon (Rp)','Total (Rp)','Dicatat (WIB)']],
     body: rows.map(r => [fmtIDShort(r.tanggal), r.chTipe, r.chNama, r.menuNama + (r.jenis === 'tim' ? ' (Tim' + (r.pembeli ? ': ' + r.pembeli : '') + ')' : ''), r.jumlah, r.bayar, r.diskon>0 ? '-'+fmtN(r.diskon) : '-', fmtN(r.total||0), jejakInputPendek(r)]),
     styles: { fontSize: 7.5, cellPadding: 2 },
@@ -1582,7 +1645,7 @@ function buatPdfPenjualan(){
     columnStyles: { 4:{halign:'right'}, 6:{halign:'right'}, 7:{halign:'right'}, 8:{cellWidth:24, fontSize:6.5} }
   });
 
-  let y = doc.lastAutoTable.finalY + 10;
+  y = doc.lastAutoTable.finalY + 10;
   if (y > 270) { doc.addPage(); y = 20; }
   doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(...navy);
   doc.text('Rekap per menu', 14, y);
