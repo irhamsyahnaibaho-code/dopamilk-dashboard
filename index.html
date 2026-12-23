@@ -736,6 +736,11 @@ function collabLine(t) {
   return `<div class="collab"><span class="stack">${ids.map(id => avatar(profileOf(id), 'xs')).join('')}</span><span>Bareng ${namesOf(ids).join(', ')}</span></div>`;
 }
 
+/* waktu terakhir tugas diubah (updated_at diisi otomatis database); cadangan: waktu dibuat */
+function doneTime(t) {
+  const v = Date.parse(t.updated_at || t.created_at || '');
+  return isNaN(v) ? 0 : v;
+}
 function renderBoard() {
   const p = profileOf(state.selectedId) || state.me;
   const editable = canEdit(p.id);
@@ -750,6 +755,8 @@ function renderBoard() {
 
   const cols = STATUSES.map(s => {
     const items = mine.filter(t => t.status === s.key);
+    // Done: yang paling baru selesai di paling atas (waktu terakhir diubah = saat dipindah ke Done)
+    if (s.key === 'done') items.sort((a, b) => doneTime(b) - doneTime(a));
     const cards = items.map(t => taskCard(t, today, editable)).join('') ||
       `<div class="empty">${s.key === 'todo' ? 'Belum ada tugas di antrian.' : s.key === 'doing' ? 'Belum ada yang dikerjakan.' : 'Belum ada yang selesai.'}</div>`;
     return `
@@ -966,11 +973,11 @@ async function deleteTask(id) {
 async function setStatus(id, to) {
   const t = state.tasks.find(x => x.id === id);
   if (!t || t.status === to || !canEdit(t.owner_id)) return;
-  const prev = t.status;
-  t.status = to; renderMain();
+  const prev = t.status, prevUpd = t.updated_at;
+  t.status = to; t.updated_at = new Date().toISOString(); renderMain();   // waktu diperbarui agar langsung naik ke atas di Done
   const { data, error } = await sb.from('tasks').update({ status: to }).eq('id', id).select('id');
   if (error || !data || !data.length) {
-    t.status = prev; renderMain();
+    t.status = prev; t.updated_at = prevUpd; renderMain();
     toast('Status belum berubah. ' + (error ? error.message : 'Kamu tidak punya izin.'), 'error');
   }
 }
