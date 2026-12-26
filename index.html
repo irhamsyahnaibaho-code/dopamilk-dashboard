@@ -233,6 +233,21 @@
   }
   .ev-chip.multi{background:var(--yellow-wash); color:var(--warn)}
   .ev-chip:hover{outline:2px solid var(--blue)}
+  /* ---------- kalender konten ---------- */
+  .cs-ide{background:#EEF1FB; color:var(--muted)}
+  .cs-dikerjakan{background:var(--warn-wash); color:var(--warn)}
+  .cs-review{background:#FFE4D2; color:#A04300}
+  .cs-siap{background:var(--blue-wash); color:var(--blue-ink)}
+  .cs-tayang{background:var(--ok-wash); color:var(--ok)}
+  .cc-filter{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px}
+  .cc-pill{border:2px solid var(--blue-line); background:#fff; border-radius:999px; padding:4px 12px; font:inherit; font-weight:700; font-size:13px; cursor:pointer; color:var(--ink)}
+  .cc-pill:hover{border-color:var(--blue)}
+  .cc-pill[aria-pressed="true"]{border-color:var(--blue); background:var(--blue-wash)}
+  .cc-pill b{font-family:var(--font-head); color:var(--blue); margin-left:4px}
+  .cc-sel{border:2px solid var(--blue-line); border-radius:999px; padding:5px 12px; font:inherit; font-weight:700; font-size:13px; background:#fff; color:var(--ink); cursor:pointer}
+  .cc-legend{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; font-size:12.5px; color:var(--muted); align-items:center}
+  .agenda-item .btn.mini{flex:none}
+  .cc-link{font-size:13px; font-weight:700; margin-top:4px; display:inline-block}
   .ev-more{border:0; background:transparent; cursor:pointer; text-align:left; font-size:11.5px; font-weight:800; color:var(--muted); padding:0 4px}
 
   .agenda{margin-top:26px}
@@ -342,6 +357,11 @@
     .evs{flex-direction:row; flex-wrap:wrap; gap:3px}
     .ev-chip{width:9px; height:9px; padding:0; border-radius:50%; font-size:0; background:var(--blue)}
     .ev-chip.multi{background:var(--yellow)}
+    .ev-chip.cs-ide{background:#9AA7D6}
+    .ev-chip.cs-dikerjakan{background:var(--yellow)}
+    .ev-chip.cs-review{background:#F07B1D}
+    .ev-chip.cs-siap{background:var(--blue)}
+    .ev-chip.cs-tayang{background:var(--ok)}
     .ev-more{font-size:10px; padding:0}
     .dnum{min-width:22px; height:22px; font-size:12px}
     .cal-title{font-size:21px; min-width:140px}
@@ -351,6 +371,7 @@
     .seg-btn{flex:1; padding:9px 4px}
   }
   @media (max-width:520px){
+    .agenda-item{flex-wrap:wrap}
     .grid2{grid-template-columns:1fr}
     .page-title{font-size:25px}
     .who h2{font-size:22px}
@@ -409,8 +430,10 @@ const mShort = i => MONTHS_ID[i].slice(0, 3);
 const now0 = new Date();
 const state = {
   me: null, profiles: [], tasks: [], events: [], eventsOk: true, isAdmin: false,
+  content: [], contentOk: true,
   view: 'overview', selectedId: null,
   cal: { y: now0.getFullYear(), m: now0.getMonth() },
+  cc: { y: now0.getFullYear(), m: now0.getMonth(), status: '', platform: '', mine: false },
   att: { userId: null, y: now0.getFullYear(), m: now0.getMonth(), rows: {}, ok: true, loading: false }
 };
 let session = null, channels = [], glassSeq = 0;
@@ -512,6 +535,11 @@ async function loadEvents() {
   if (r.error) { state.eventsOk = false; state.events = []; return false; }
   state.eventsOk = true; state.events = r.data; return true;
 }
+async function loadContent() {
+  const r = await sb.from('content_items').select('*').order('publish_date', { nullsFirst: false }).order('publish_time').order('created_at');
+  if (r.error) { state.contentOk = false; state.content = []; return false; }
+  state.contentOk = true; state.content = r.data; return true;
+}
 async function loadAll() {
   const p = await sb.from('profiles').select('*').order('sort_order').order('full_name');
   if (p.error) { toast('Gagal memuat anggota: ' + p.error.message, 'error'); return; }
@@ -521,7 +549,7 @@ async function loadAll() {
   state.profiles = p.data.filter(x => x.show_in_team !== false || (state.me && x.id === state.me.id));
   /* Tombol Dashboard Admin hanya untuk akun di tabel admin_dopa. Ini cuma soal tampilan;
      pengamannya sungguhan ada di database (RLS) dan di mitra.html. */
-  const [adm] = await Promise.all([sb.rpc('is_admin_dopa'), loadTasks(), loadEvents()]);
+  const [adm] = await Promise.all([sb.rpc('is_admin_dopa'), loadTasks(), loadEvents(), loadContent()]);
   state.isAdmin = !!(adm && !adm.error && adm.data === true);
 }
 
@@ -552,11 +580,15 @@ function startRealtime() {
   const debounced = fn => { let t; return () => { clearTimeout(t); t = setTimeout(fn, 250); }; };
   const onTasks = debounced(async () => { if (await loadTasks()) renderMain(); });
   const onEvents = debounced(async () => { if (await loadEvents()) renderMain(); });
+  const onContent = debounced(async () => {
+    if (document.querySelector('#modal-root .dialog')) return;       // jangan ganggu yang sedang mengisi form
+    if (await loadContent() && state.view === 'content') renderMain();
+  });
   const onAtt = debounced(() => {
     const ae = document.activeElement;
     if (state.view === 'attendance' && !(ae && ae.matches && ae.matches('.att-ot input'))) loadAttendance(true);
   });
-  [['tasks', onTasks], ['events', onEvents], ['attendance', onAtt]].forEach(([table, fn]) => {
+  [['tasks', onTasks], ['events', onEvents], ['content_items', onContent], ['attendance', onAtt]].forEach(([table, fn]) => {
     channels.push(sb.channel('live-' + table).on('postgres_changes', { event: '*', schema: 'public', table }, fn).subscribe());
   });
 }
@@ -632,6 +664,7 @@ function renderApp() {
   const tabs = [['overview', 'Ringkasan tim'], ['board', 'Papan kerja']];
   if (isCeo()) tabs.push(['balance', 'Atur beban']);
   tabs.push(['calendar', 'Kalender']);
+  tabs.push(['content', 'Kalender konten']);
   if (canAtt()) tabs.push(['attendance', 'Absensi']);
   $('#app').innerHTML = `
   <header class="topbar">
@@ -663,6 +696,7 @@ function renderMain() {
   else if (v === 'board') renderBoard();
   else if (v === 'balance') renderBalance();
   else if (v === 'calendar') renderCalendar();
+  else if (v === 'content') renderContent();
   else if (v === 'attendance') renderAttendance();
 }
 
@@ -1161,6 +1195,247 @@ function calShift(delta) {
   renderMain();
 }
 
+/* ---------- kalender konten (sosmed, desain, marketing) ---------- */
+const CC_STATUS = [
+  { key: 'ide',        label: 'Ide' },
+  { key: 'dikerjakan', label: 'Dikerjakan' },
+  { key: 'review',     label: 'Review' },
+  { key: 'siap',       label: 'Siap tayang' },
+  { key: 'tayang',     label: 'Sudah tayang' }
+];
+const CC_STATUS_LABEL = Object.fromEntries(CC_STATUS.map(s => [s.key, s.label]));
+const CC_NEXT = { ide: 'dikerjakan', dikerjakan: 'review', review: 'siap', siap: 'tayang' };
+const CC_NEXT_LABEL = { ide: 'Mulai kerjakan', dikerjakan: 'Kirim ke review', review: 'ACC, siap tayang', siap: 'Tandai sudah tayang' };
+const CC_PLATFORMS = [['instagram', 'Instagram', 'IG'], ['tiktok', 'TikTok', 'TT'], ['youtube', 'YouTube', 'YT'],
+                      ['facebook', 'Facebook', 'FB'], ['whatsapp', 'WhatsApp', 'WA'], ['lainnya', 'Lainnya', '•']];
+const CC_FORMATS = ['Reels / Video', 'Foto / Feed', 'Carousel', 'Story', 'Lainnya'];
+const CC_PILLARS = ['Promo produk', 'Edukasi', 'Hiburan', 'Behind the scene', 'Testimoni', 'Event', 'Lainnya'];
+
+const ccPlatName = k => { const p = CC_PLATFORMS.find(x => x[0] === k); return p ? p[1] : k; };
+const ccPlatAbbr = k => { const p = CC_PLATFORMS.find(x => x[0] === k); return p ? p[2] : '•'; };
+/* tautan hanya boleh http(s); selain itu (mis. javascript:) tidak pernah dijadikan link */
+const ccSafeUrl = u => { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : ''; };
+const ccSort = (a, b) => String(a.publish_time || '99').localeCompare(String(b.publish_time || '99'));
+const canDeleteContent = c => isCeo() || (c && c.created_by === state.me.id);
+
+function ccFiltered(skipStatus) {
+  const f = state.cc;
+  return state.content.filter(c =>
+    (skipStatus || !f.status || c.status === f.status) &&
+    (!f.platform || (c.platforms || []).includes(f.platform)) &&
+    (!f.mine || (c.pic_ids || []).includes(state.me.id) || c.created_by === state.me.id));
+}
+const ccOn = s => ccFiltered().filter(c => c.publish_date === s).sort(ccSort);
+const ccLate = (c, today) => !!c.publish_date && c.publish_date < today && c.status !== 'tayang';
+
+function ccItem(c, today) {
+  const d = c.publish_date ? parseYmd(c.publish_date) : null;
+  const plats = (c.platforms || []).map(ccPlatName);
+  const meta = [plats.join(', '), c.format, c.pillar, hhmm(c.publish_time)].filter(Boolean).map(esc).join(' • ');
+  const nxt = CC_NEXT[c.status];
+  return `<article class="agenda-item" tabindex="0" data-action="open-content" data-id="${c.id}">
+    <div class="adate">${d ? `<b>${d.getDate()}</b><span>${mShort(d.getMonth())}</span>` : '<b>?</b><span>Ide</span>'}</div>
+    <div class="abody"><h4>${esc(c.title)}</h4>
+      <p><span class="chip cs-${esc(c.status)}">${esc(CC_STATUS_LABEL[c.status] || c.status)}</span>${ccLate(c, today) ? ' <span class="chip due late">Lewat jadwal</span>' : ''}${meta ? ' ' + meta : ''}</p></div>
+    ${picStack(c)}
+    ${nxt ? `<button class="btn mini" data-action="cc-advance" data-id="${c.id}" data-to="${nxt}">${CC_NEXT_LABEL[c.status]}</button>` : ''}
+  </article>`;
+}
+
+function renderContent() {
+  const { y, m } = state.cc;
+  if (!state.contentOk) {
+    $('#main').innerHTML = `<h1 class="page-title">Kalender konten</h1>
+      <div class="notice bad" style="margin-top:14px">Tabel kalender konten belum ada di database. Jalankan file supabase-upgrade-8.sql di Supabase SQL Editor, lalu muat ulang halaman ini.</div>`;
+    return;
+  }
+  const f = state.cc, today = todayStr();
+  const days = new Date(y, m + 1, 0).getDate();
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+  const total = Math.ceil((lead + days) / 7) * 7;
+  let cells = '';
+  for (let i = 0; i < total; i++) {
+    const d = new Date(y, m, 1 - lead + i);
+    const s = dateStr(d);
+    const its = ccOn(s);
+    const chips = its.slice(0, 3).map(c => {
+      const ab = (c.platforms || []).map(ccPlatAbbr).join('/');
+      return `<button class="ev-chip cs-${esc(c.status)}" data-action="open-content" data-id="${c.id}" title="${esc(c.title)} (${esc(CC_STATUS_LABEL[c.status] || c.status)})">${ab ? esc(ab) + ' · ' : ''}${esc(c.title)}</button>`;
+    }).join('');
+    const more = its.length > 3 ? `<button class="ev-more" data-action="cc-day" data-date="${s}">+${its.length - 3} lagi</button>` : '';
+    cells += `<div class="day${d.getMonth() === m ? '' : ' out'}${s === today ? ' today' : ''}" data-action="cc-day" data-date="${s}">
+      <span class="dnum">${d.getDate()}</span><div class="evs">${chips}${more}</div></div>`;
+  }
+
+  const first = ymd(y, m, 1), last = ymd(y, m, days);
+  const monthAll = ccFiltered(true).filter(c => c.publish_date && c.publish_date >= first && c.publish_date <= last);
+  const count = k => monthAll.filter(c => c.status === k).length;
+  const pills = [`<button class="cc-pill" data-action="cc-status" data-status="" aria-pressed="${!f.status}">Semua<b>${monthAll.length}</b></button>`]
+    .concat(CC_STATUS.map(s => `<button class="cc-pill" data-action="cc-status" data-status="${s.key}" aria-pressed="${f.status === s.key}">${s.label}<b>${count(s.key)}</b></button>`)).join('');
+  const platSel = `<select class="cc-sel" id="cc-platform" aria-label="Filter platform">
+    <option value="">Semua platform</option>${CC_PLATFORMS.map(p => `<option value="${p[0]}" ${f.platform === p[0] ? 'selected' : ''}>${p[1]}</option>`).join('')}</select>`;
+
+  const monthItems = ccFiltered().filter(c => c.publish_date && c.publish_date >= first && c.publish_date <= last)
+    .sort((a, b) => a.publish_date.localeCompare(b.publish_date) || ccSort(a, b));
+  const unscheduled = ccFiltered().filter(c => !c.publish_date);
+
+  $('#main').innerHTML = `
+    <h1 class="page-title">Kalender konten</h1>
+    <p class="page-sub">Rencana konten sosmed Dopa untuk tim sosmed, desain, dan marketing: dari ide, dikerjakan, review, siap tayang, sampai sudah tayang. Klik tanggal untuk menambah konten, klik konten untuk melihat atau mengubah detailnya.</p>
+    <div class="cal-head">
+      <div class="cal-nav">
+        <button class="iconbtn" data-action="cc-prev" aria-label="Bulan sebelumnya">&lsaquo;</button>
+        <div class="cal-title" aria-live="polite">${MONTHS_ID[m]} ${y}</div>
+        <button class="iconbtn" data-action="cc-nextm" aria-label="Bulan berikutnya">&rsaquo;</button>
+        <button class="btn ghost mini" data-action="cc-today">Hari ini</button>
+      </div>
+      <button class="btn" data-action="new-content" data-date="${today}">Tambah konten</button>
+    </div>
+    <div class="cc-filter" role="group" aria-label="Filter konten">${pills}${platSel}
+      <button class="cc-pill" data-action="cc-mine" aria-pressed="${f.mine}">Konten saya</button></div>
+    <div class="cal">
+      <div class="cal-dow">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d => `<div>${d}</div>`).join('')}</div>
+      <div class="cal-grid">${cells}</div>
+    </div>
+    <section class="agenda" aria-label="Daftar konten bulan ini">
+      <h3>Konten bulan ${MONTHS_ID[m]}</h3>
+      <div class="agenda-list">${monthItems.map(c => ccItem(c, today)).join('') || '<div class="empty">Belum ada konten di bulan ini.</div>'}</div>
+    </section>
+    <section class="agenda" aria-label="Bank ide">
+      <h3>Bank ide (belum dijadwalkan)</h3>
+      <div class="agenda-list">${unscheduled.map(c => ccItem(c, today)).join('') || '<div class="empty">Belum ada ide tanpa tanggal. Tambah konten tanpa mengisi tanggal untuk menyimpannya di sini.</div>'}</div>
+    </section>`;
+}
+
+function openCcDayModal(s) {
+  const its = ccOn(s);
+  if (!its.length) { openContentModal(null, s); return; }
+  const today = todayStr();
+  $('#modal-root').innerHTML = `
+  <div class="backdrop" data-action="close-modal">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+      <h3 id="dlg-title">${esc(fmtDayLong(s))}</h3>
+      <div class="day-modal-list">${its.map(c => ccItem(c, today)).join('')}</div>
+      <div class="dialog-actions">
+        <button class="btn" data-action="new-content" data-date="${s}">Tambah konten</button>
+        <button class="btn ghost" data-action="close-modal-btn">Tutup</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openContentModal(c, presetDate) {
+  const isNew = !c;
+  const e = c || { title: '', publish_date: presetDate || '', publish_time: '', platforms: [], format: '', pillar: '', status: 'ide', pic_ids: [], brief: '', caption: '', asset_link: '', post_link: '' };
+  const maker = c && profileOf(c.created_by);
+  const opt = (list, cur) => ['<option value="">(belum dipilih)</option>']
+    .concat(list.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`)).join('');
+  const aLink = ccSafeUrl(e.asset_link), pLink = ccSafeUrl(e.post_link);
+  $('#modal-root').innerHTML = `
+  <div class="backdrop" data-action="close-modal">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+      <h3 id="dlg-title">${isNew ? 'Tambah konten' : 'Detail konten'}</h3>
+      ${maker ? `<p class="by">Ditambahkan oleh ${esc(maker.full_name)}</p>` : ''}
+      <div class="field"><label for="c-title">Judul / ide konten</label><input id="c-title" maxlength="160" value="${esc(e.title)}"></div>
+      <div class="grid2">
+        <div class="field"><label for="c-date">Tanggal tayang (kosongkan kalau masih ide)</label><input id="c-date" type="date" value="${esc(e.publish_date || '')}"></div>
+        <div class="field"><label for="c-time">Jam tayang (opsional)</label><input id="c-time" type="time" value="${esc(String(e.publish_time || '').slice(0, 5))}"></div>
+        <div class="field"><label for="c-format">Format</label><select id="c-format">${opt(CC_FORMATS, e.format)}</select></div>
+        <div class="field"><label for="c-pillar">Tema konten</label><select id="c-pillar">${opt(CC_PILLARS, e.pillar)}</select></div>
+      </div>
+      <div class="field"><label for="c-status">Status</label>
+        <select id="c-status">${CC_STATUS.map(s => `<option value="${s.key}" ${s.key === e.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select></div>
+      <div class="field"><span class="lbl" id="lbl-plat">Platform</span>
+        <div class="checks" role="group" aria-labelledby="lbl-plat">${CC_PLATFORMS.map(p => `
+          <label class="collab-opt cc-plat"><input type="checkbox" value="${p[0]}" ${(e.platforms || []).includes(p[0]) ? 'checked' : ''}>${p[1]}</label>`).join('')}</div></div>
+      <div class="field"><span class="lbl" id="lbl-cpic">PIC (yang mengerjakan)</span>
+        <div class="checks" role="group" aria-labelledby="lbl-cpic">${state.profiles.map(p => `
+          <label class="collab-opt cc-pic"><input type="checkbox" value="${p.id}" ${(e.pic_ids || []).includes(p.id) ? 'checked' : ''}>${esc(p.full_name)}</label>`).join('')}</div></div>
+      <div class="field"><label for="c-brief">Brief (ide, arahan visual, poin yang disampaikan)</label>
+        <textarea id="c-brief" maxlength="3000" placeholder="Contoh: Reels 15 detik, tampilkan proses menuang susu, musik ceria, CTA pesan lewat WhatsApp">${esc(e.brief || '')}</textarea></div>
+      <div class="field"><label for="c-caption">Caption</label>
+        <textarea id="c-caption" maxlength="3000" placeholder="Tulis caption dan hashtag di sini supaya bisa direview bareng">${esc(e.caption || '')}</textarea></div>
+      <div class="field"><label for="c-asset">Link file desain (Drive / Canva)</label><input id="c-asset" maxlength="500" placeholder="https://..." value="${esc(e.asset_link || '')}">
+        ${aLink ? `<a class="cc-link" href="${esc(aLink)}" target="_blank" rel="noopener noreferrer">Buka file desain</a>` : ''}</div>
+      <div class="field"><label for="c-post">Link postingan (isi setelah tayang)</label><input id="c-post" maxlength="500" placeholder="https://..." value="${esc(e.post_link || '')}">
+        ${pLink ? `<a class="cc-link" href="${esc(pLink)}" target="_blank" rel="noopener noreferrer">Buka postingan</a>` : ''}</div>
+      <div class="dialog-actions">
+        <button class="btn" data-action="save-content" data-id="${c ? c.id : ''}">${isNew ? 'Tambah konten' : 'Simpan perubahan'}</button>
+        <button class="btn ghost" data-action="close-modal-btn">Batal</button>
+        ${!isNew && canDeleteContent(c) ? `<button class="btn danger" data-action="delete-content" data-id="${c.id}" style="margin-left:auto">Hapus konten</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+  setTimeout(() => { const f = $('#c-title'); if (f) f.focus(); }, 30);
+}
+
+async function saveContent(id, btn) {
+  const title = $('#c-title').value.trim();
+  const date = $('#c-date').value, status = $('#c-status').value;
+  const asset = $('#c-asset').value.trim(), post = $('#c-post').value.trim();
+  if (!title) { toast('Isi judul konten dulu.', 'error'); $('#c-title').focus(); return; }
+  if ((status === 'siap' || status === 'tayang') && !date) { toast('Isi tanggal tayang dulu untuk status ' + CC_STATUS_LABEL[status] + '.', 'error'); $('#c-date').focus(); return; }
+  if ((asset && !ccSafeUrl(asset)) || (post && !ccSafeUrl(post))) { toast('Link harus diawali http:// atau https://', 'error'); return; }
+  const payload = {
+    title, publish_date: date || null, publish_time: $('#c-time').value || null,
+    platforms: $$('#modal-root .cc-plat input:checked').map(i => i.value),
+    format: $('#c-format').value || null, pillar: $('#c-pillar').value || null, status,
+    pic_ids: $$('#modal-root .cc-pic input:checked').map(i => i.value),
+    brief: $('#c-brief').value.trim() || null, caption: $('#c-caption').value.trim() || null,
+    asset_link: asset || null, post_link: post || null
+  };
+  btn.disabled = true;
+  const q = id ? sb.from('content_items').update(payload).eq('id', id).select() : sb.from('content_items').insert(payload).select();
+  const { data, error } = await q;
+  if (error || !data || !data.length) {
+    btn.disabled = false;
+    toast('Konten belum tersimpan. ' + (error ? error.message : 'Kamu tidak punya izin.'), 'error');
+    return;
+  }
+  closeModal();
+  if (date) { const [yy, mm] = date.split('-').map(Number); state.cc.y = yy; state.cc.m = mm - 1; }   // lompat ke bulan konten
+  await loadContent();
+  renderMain();
+  toast(id ? 'Perubahan tersimpan.' : 'Konten ditambahkan.');
+}
+
+async function deleteContent(id) {
+  const c = state.content.find(x => x.id === id);
+  if (!c || !confirm('Hapus konten "' + c.title + '"?')) return;
+  const { data, error } = await sb.from('content_items').delete().eq('id', id).select('id');
+  if (error || !data || !data.length) { toast('Konten belum terhapus. ' + (error ? error.message : 'Hanya pembuat konten atau CEO yang boleh menghapus.'), 'error'); return; }
+  closeModal();
+  await loadContent();
+  renderMain();
+  toast('Konten dihapus.');
+}
+
+/* maju ke tahap berikutnya dengan satu klik (tampilan langsung berubah, dikembalikan bila gagal) */
+async function advanceContent(id, to) {
+  const c = state.content.find(x => x.id === id);
+  if (!c || c.status === to) return;
+  if (!c.publish_date && (to === 'siap' || to === 'tayang')) {
+    openContentModal(c);
+    toast('Isi tanggal tayang dulu sebelum status ' + CC_STATUS_LABEL[to] + '.', 'error');
+    return;
+  }
+  const prev = c.status;
+  c.status = to; closeModal(); renderMain();
+  const { data, error } = await sb.from('content_items').update({ status: to }).eq('id', id).select('id');
+  if (error || !data || !data.length) {
+    c.status = prev; renderMain();
+    toast('Status belum berubah. ' + (error ? error.message : 'Kamu tidak punya izin.'), 'error');
+  }
+}
+
+function ccShift(delta) {
+  let { y, m } = state.cc;
+  m += delta;
+  if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+  state.cc.y = y; state.cc.m = m;
+  renderMain();
+}
+
 /* ---------- absensi ---------- */
 const ATT_LABEL = { masuk: 'Masuk', cuti: 'Cuti', lembur: 'Lembur' };
 const canEditAtt = uid => !!(state.me && (state.me.is_ceo || state.me.id === uid));
@@ -1373,6 +1648,17 @@ const actions = {
   'open-event': el => { const e = state.events.find(x => x.id === el.dataset.id); if (e) openEventModal(e); },
   'save-event': el => saveEvent(el.dataset.id || null, el),
   'delete-event': el => deleteEvent(el.dataset.id),
+  'cc-prev': () => ccShift(-1),
+  'cc-nextm': () => ccShift(1),
+  'cc-today': () => { const n = new Date(); state.cc.y = n.getFullYear(); state.cc.m = n.getMonth(); renderMain(); },
+  'cc-day': el => openCcDayModal(el.dataset.date),
+  'cc-status': el => { state.cc.status = el.dataset.status; renderMain(); },
+  'cc-mine': () => { state.cc.mine = !state.cc.mine; renderMain(); },
+  'new-content': el => openContentModal(null, el.dataset.date),
+  'open-content': el => { const c = state.content.find(x => x.id === el.dataset.id); if (c) openContentModal(c); },
+  'save-content': el => saveContent(el.dataset.id || null, el),
+  'delete-content': el => deleteContent(el.dataset.id),
+  'cc-advance': el => advanceContent(el.dataset.id, el.dataset.to),
   'att-set': el => attSet(el.dataset.date, el.dataset.status),
   'att-pick': el => { state.att.userId = el.dataset.id; state.att.rows = {}; loadAttendance(); },
   'att-prev': () => attShift(-1),
@@ -1396,6 +1682,7 @@ document.addEventListener('change', e => {
   if (!t.matches) return;
   if (t.matches('.move-select')) reassign(t.dataset.id, t.value);
   else if (t.matches('#f-owner')) syncCollab();
+  else if (t.matches('#cc-platform')) { state.cc.platform = t.value; renderMain(); }
   else if (t.matches('.att-note,.att-hrs')) attSaveOt(t.dataset.date);
 });
 
