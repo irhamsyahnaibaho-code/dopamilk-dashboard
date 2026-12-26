@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Admin · Dopamilk</title>
+<title>Dashboard PNDI · Dopamilk</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧋</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,7 +179,7 @@ header.top a.back:hover{background:rgba(255,255,255,.22)}
 <div id="login-screen">
   <div class="login-card">
     <img src="logo-dopamilk.png" alt="Dopamilk">
-    <h1>Dashboard Admin · Dopa</h1>
+    <h1>Dashboard PNDI · Dopa</h1>
     <p class="sub">Masuk dengan akun admin Dopa kamu</p>
     <div id="login-err" class="login-err hidden"></div>
     <form id="login-form">
@@ -196,7 +196,7 @@ header.top a.back:hover{background:rgba(255,255,255,.22)}
 <div id="app" class="hidden">
   <header class="top">
     <img src="logo-dopamilk.png" alt="Dopamilk">
-    <div class="title">Dashboard Admin<small id="hdr-sub">Admin Dopa</small></div>
+    <div class="title">Dashboard PNDI<small id="hdr-sub">Admin Dopa</small></div>
     <span class="sync off" id="sync-badge"><span class="dot"></span><span id="sync-text">Menghubungkan…</span></span>
     <a class="back" href="index.html" id="btn-back">&larr; Dashboard Tim</a>
     <button class="logout" id="btn-logout">Keluar</button>
@@ -208,7 +208,7 @@ header.top a.back:hover{background:rgba(255,255,255,.22)}
     <button data-tab="unik">Kontak unik</button>
     <button data-tab="skrip">Skrip chat</button>
     <button data-tab="pesanan">Pesanan harian</button>
-    <button data-tab="penjualan">Penjualan</button>
+    <button data-tab="penjualan">Riwayat penjualan</button>
   </nav>
 
   <main>
@@ -356,6 +356,11 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
 
     <section class="panel" data-panel="penjualan">
       <div class="card">
+        <h2>Pencatatan pindah ke Kasir</h2>
+        <p class="sub" style="margin-bottom:0">Penjualan Outlet, Event, dan Mitra, jatah tim, serta ShopeeFood dan GoFood sekarang dicatat di Kasir. Data lama di bawah tetap bisa dilihat dan diunduh.</p>
+        <p style="margin:12px 0 0"><a class="btn-sm" style="display:inline-block;text-decoration:none" href="../dopamilk-event-pos/index.html">Buka Kasir</a></p>
+      </div>
+      <div class="card hidden">
         <h2>Catat penjualan</h2>
         <p class="sub">Catat penjualan harian di Outlet, Event yang diikuti, atau Mitra (mis. Kantin Salman).</p>
         <div class="pj-form">
@@ -399,7 +404,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
         <div id="pj-msg"></div>
       </div>
 
-      <div class="card">
+      <div class="card hidden">
         <h2>Kelola channel</h2>
         <p class="sub">Tambah nama outlet, event, atau mitra baru supaya muncul di pilihan form di atas.</p>
         <div class="addch">
@@ -990,7 +995,7 @@ function renderRiwayat(){
     const sTd = document.createElement('td'); sTd.className = 'acts';
     if (r.jenis === 'Voucher') {
       if (r.dipakai) { const b=document.createElement('span'); b.className='pill'; b.style.color='var(--ink-soft)'; b.textContent='Sudah dipakai'; sTd.appendChild(b); }
-      else { const btn=document.createElement('button'); btn.className='mini primary'; btn.type='button'; btn.textContent='Tandai sudah dipakai'; btn.addEventListener('click', () => toggleDipakai(r.id, true)); sTd.appendChild(btn); }
+      else { const b=document.createElement('span'); b.className='pill'; b.style.color='var(--ok)'; b.textContent='Tukar di Kasir'; sTd.appendChild(b); }
     }
     const delBtn = document.createElement('button'); delBtn.className='mini ghost'; delBtn.type='button'; delBtn.textContent='Hapus';
     delBtn.style.marginLeft = r.jenis==='Voucher' ? '4px' : '0';
@@ -1019,8 +1024,7 @@ function renderReward(){
     tr.appendChild(pTd);
     const aTd = document.createElement('td');
     if (r.reward_sisa > 0) {
-      const claim = document.createElement('button'); claim.className='mini primary'; claim.type='button'; claim.textContent='Catat klaim ('+r.reward_sisa+')';
-      claim.addEventListener('click', () => catatReward(r.penugasan_id, r.reward_sisa, 'Klaim langsung'));
+      const claim = document.createElement('span'); claim.className='when'; claim.style.marginRight='6px'; claim.textContent='Ambil di Kasir';
       const voucher = document.createElement('button'); voucher.className='mini'; voucher.type='button'; voucher.textContent='Jadi voucher';
       voucher.addEventListener('click', () => catatReward(r.penugasan_id, r.reward_sisa, 'Voucher'));
       aTd.append(claim, voucher);
@@ -1316,6 +1320,7 @@ function renderChannelTable(){
 }
 
 async function submitPenjualan(){
+  return; /* ditutup 27 Des 2026: pencatatan pindah ke Kasir (dopamilk-event-pos) */
   const msg = $('#pj-msg');
   const channelId = $('#pj-channel').value;
   const menuId = $('#pj-menu').value;

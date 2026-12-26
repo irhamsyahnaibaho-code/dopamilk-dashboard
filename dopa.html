@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B34BD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dopa">
+<meta name="robots" content="noindex">
+<title>Dopa | Semua dalam satu layar</title>
+<link rel="icon" href="logo-dopamilk.png">
+<link rel="apple-touch-icon" href="logo-dopamilk.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Raleway:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#0B34BD; --blue-ink:#0A2A99; --blue-wash:#EAF0FF; --blue-line:#CFD9F7; --yellow:#FAB400; --ink:#101A45; --muted:#5B6592}
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0}
+  body{display:flex; height:100dvh; overflow:hidden; background:#F6F8FF; color:var(--ink); font-family:'Raleway',system-ui,sans-serif;
+       padding-bottom:env(safe-area-inset-bottom)}
+  .menu{flex:none; width:96px; background:var(--blue); display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:12px 8px; overflow-y:auto}
+  .menu img{width:56px; height:56px; object-fit:contain; background:#fff; border-radius:14px; padding:4px; margin:0 auto 8px}
+  .menu button{border:0; border-radius:12px; background:transparent; color:#fff; font:600 14px 'Fredoka',system-ui,sans-serif; cursor:pointer;
+       display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 4px; min-height:44px}
+  .menu button:hover{background:rgba(255,255,255,.14)}
+  .menu button[aria-current="page"]{background:var(--yellow); color:var(--ink)}
+  .menu button:focus-visible,.bar a:focus-visible{outline:3px solid #fff; outline-offset:-3px}
+  .menu svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none}
+  .menu .reload{margin-top:auto; font-size:12.5px}
+  .isi{flex:1; min-width:0; min-height:0; position:relative}
+  .panel{position:absolute; inset:0; display:flex; flex-direction:column; background:#fff}
+  .panel[hidden]{display:none}
+  .panel iframe{flex:1; width:100%; min-height:0; border:0; display:block}
+  .bar{flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; padding:8px 14px; background:var(--blue-wash);
+       border-bottom:1px solid var(--blue-line); font-size:13.5px; font-weight:600}
+  .bar a{background:var(--blue); color:#fff; text-decoration:none; font-weight:700; border-radius:10px; padding:9px 14px}
+  /* HP, tablet, laptop kecil: menu di atas. Panel samping kasir terpotong bila lebarnya di bawah 1280px,
+     jadi menu samping (96px) baru dipakai mulai 1376px. */
+  @media (max-width:1375px){
+    body{flex-direction:column}
+    .menu{width:auto; flex-direction:row; gap:2px; padding:calc(5px + env(safe-area-inset-top)) 5px 5px; overflow:visible}
+    .menu img{display:none}
+    .menu button{flex:1 1 0; min-width:0; font-size:12px; gap:2px; padding:5px 1px; white-space:nowrap}
+    .menu svg{width:20px; height:20px}
+    .menu .reload{margin:0; font-size:12px}
+  }
+  @media (min-width:700px) and (max-width:1375px){
+    .menu button,.menu .reload{flex-direction:row; justify-content:center; gap:8px; font-size:15px}
+  }
+</style>
+</head>
+<body>
+<nav class="menu" id="menu" aria-label="Menu utama Dopa"><img src="logo-dopamilk.png" alt="Dopamilk"></nav>
+<main class="isi" id="isi"></main>
+<script>
+/* Halaman induk: hanya menampilkan web Dopa yang sudah ada. Login dan hak akses tetap diatur masing-masing web.
+   Alamat web berubah? Cukup ganti "url" di daftar ini. */
+const WEB = [
+  { id:'kasir',   nama:'Kasir',     url:'../dopamilk-event-pos/index.html', ikon:'<path d="M3 9h18v11H3zM7 9V4h10v5M7 13h2M11 13h2M15 13h2M7 16h10"/>' },
+  { id:'admin',   nama:'Admin',     ket:'Stok, belanja, dan keuangan', url:'../dopamilk-event-pos/admin.html', ikon:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>' },
+  { id:'pndi',    nama:'PNDI',      ket:'Mitra PNDI', url:'mitra.html', ikon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>' },
+  { id:'loyalty', nama:'Loyalty',   ket:'Loyalty card dan membership', luar:true, url:'https://loyalty-card-program-git-main-dopa17.vercel.app/dasbor', ikon:'<rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M2.500 10h19M6 15h4"/>' },
+  { id:'tim',     nama:'Kerja tim', ket:'Tugas, kalender, dan absensi', url:'index.html', ikon:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.500v3M15 2.500v3M8 13l3 3 5-6"/>' }
+];
+const menu = document.getElementById('menu'), isi = document.getElementById('isi');
+const cari = id => WEB.find(w => w.id === id);
+const jalur = u => new URL(u, location.href).pathname.replace(/\/$/, '/index.html');
+const simpan = id => { try { localStorage.setItem('dopa.layar', id); } catch (e) {} };
+const ingat = () => { try { return localStorage.getItem('dopa.layar'); } catch (e) { return null; } };
+let aktif = null;
+
+function tombol(cls, ikon, nama, ket, aksi) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.title = ket || nama;
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ikon + '</svg><span>' + nama + '</span>';
+  b.addEventListener('click', aksi); menu.appendChild(b); return b;
+}
+/* Tautan antar web (mis. "Admin: stok & keuangan" di kasir) memindah menu, bukan menumpuk halaman di dalam bingkai. */
+function sambungTautan(w) {
+  let d; try { d = w.frame.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  d.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return;
+    const tuju = WEB.find(x => !x.luar && x !== w && jalur(x.url) === jalur(a.href));
+    if (tuju) { e.preventDefault(); buka(tuju.id); }
+  }, true);
+}
+function buatPanel(w) {
+  w.panel = document.createElement('section');
+  w.panel.className = 'panel'; w.panel.setAttribute('aria-label', w.nama);
+  if (w.luar) {
+    const bar = document.createElement('div'); bar.className = 'bar';
+    bar.innerHTML = '<span>Halaman kosong atau tidak bisa login?</span><a target="dopaLoyalty">Buka di tab baru</a>';
+    bar.querySelector('a').href = w.url; w.panel.appendChild(bar);
+  }
+  w.frame = document.createElement('iframe');
+  w.frame.title = w.nama; w.frame.allow = 'camera; clipboard-write; fullscreen';
+  if (!w.luar) w.frame.addEventListener('load', () => sambungTautan(w));
+  w.frame.src = w.url;
+  w.panel.appendChild(w.frame); isi.appendChild(w.panel);
+}
+/* Web baru dimuat saat pertama dibuka, lalu dibiarkan hidup supaya order kasir tidak hilang saat pindah menu. */
+function buka(id) {
+  const w = cari(id) || WEB[0];
+  if (!w.panel) buatPanel(w);
+  WEB.forEach(x => { if (x.panel) x.panel.hidden = x !== w; if (x === w) x.btn.setAttribute('aria-current', 'page'); else x.btn.removeAttribute('aria-current'); });
+  aktif = w; simpan(w.id); document.title = w.nama + ' | Dopa';
+  if (location.hash.slice(1) !== w.id) history.replaceState(null, '', '#' + w.id);
+}
+WEB.forEach(w => { w.btn = tombol('', w.ikon, w.nama, w.ket, () => buka(w.id)); });
+tombol('reload', '<path d="M20 11a8 8 0 10-2.300 6.300M20 5v6h-6"/>', 'Refresh', 'Muat ulang halaman yang sedang dibuka', () => {
+  if (aktif.luar) aktif.frame.src = aktif.url; else aktif.frame.contentWindow.location.reload();
+});
+window.addEventListener('hashchange', () => buka(location.hash.slice(1)));
+buka(location.hash.slice(1) || ingat());
+</script>
+</body>
+</html>
