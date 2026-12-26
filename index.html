@@ -453,6 +453,8 @@ const idxOf = id => Math.max(0, state.profiles.findIndex(p => p.id === id));
 const isCeo = () => !!(state.me && state.me.is_ceo);
 const canEdit = ownerId => isCeo() || (state.me && state.me.id === ownerId);
 const collabsOf = t => Array.isArray(t.collaborators) ? t.collaborators : [];
+/* status boleh diubah pemilik, CEO, dan rekan yang diajak kolaborasi */
+const canMove = t => canEdit(t.owner_id) || !!(state.me && collabsOf(t).includes(state.me.id));
 const namesOf = ids => ids.map(profileOf).filter(Boolean).map(p => esc(p.full_name));
 const canViewAllAtt = () => !!(state.me && state.me.can_view_attendance);   // mis. CFO untuk payroll: hanya melihat
 const canAtt = () => !!(state.me && (state.me.is_ceo || state.me.tracks_attendance || state.me.can_view_attendance));
@@ -791,7 +793,7 @@ function renderBoard() {
     const items = mine.filter(t => t.status === s.key);
     // Done: yang paling baru selesai di paling atas (waktu terakhir diubah = saat dipindah ke Done)
     if (s.key === 'done') items.sort((a, b) => doneTime(b) - doneTime(a));
-    const cards = items.map(t => taskCard(t, today, editable)).join('') ||
+    const cards = items.map(t => taskCard(t, today)).join('') ||
       `<div class="empty">${s.key === 'todo' ? 'Belum ada tugas di antrian.' : s.key === 'doing' ? 'Belum ada yang dikerjakan.' : 'Belum ada yang selesai.'}</div>`;
     return `
     <section class="col" data-status="${s.key}" aria-label="${s.label}">
@@ -811,6 +813,7 @@ function renderBoard() {
           <div class="task-top"><span class="chip s-${t.status}">${STATUS_LABEL[t.status]}</span><span class="chip w-${t.weight}">${WEIGHT_LABEL[t.weight] || t.weight}</span>${dueChip(t, today)}</div>
           <h4>${esc(t.title)}</h4>
           <p class="note"><b>Tugas ${o ? esc(o.full_name) : 'rekan'}</b></p>
+          ${canMove(t) ? `<div class="task-actions">${moveButtons(t)}</div>` : ''}
         </article>`;
       }).join('')}</div>
     </section>` : '';
@@ -826,21 +829,23 @@ function renderBoard() {
       ${editable ? `<button class="btn" data-action="new-task">Tambah tugas</button>` : ''}
     </div>
     <div class="switcher"><span>Lihat papan:</span>${picks}</div>
-    ${editable ? '' : `<div class="notice">Kamu sedang melihat papan ${esc(p.full_name)}. Hanya ${esc(firstName(p.full_name))} dan CEO yang bisa mengubahnya.</div>`}
+    ${editable ? '' : `<div class="notice">Kamu sedang melihat papan ${esc(p.full_name)}. Hanya ${esc(firstName(p.full_name))} dan CEO yang bisa mengubahnya.${mine.some(canMove) ? ' Untuk tugas yang kamu ikut bantu, statusnya bisa kamu ubah.' : ''}</div>`}
     <div class="board">${cols}</div>
     ${helpHtml}`;
 }
 
-function taskCard(t, today, editable) {
-  let actions = '';
-  if (editable) {
-    if (t.status === 'todo')  actions = `<button class="btn mini" data-action="move" data-id="${t.id}" data-to="doing">Mulai kerjakan</button>`;
-    if (t.status === 'doing') actions = `<button class="btn mini" data-action="move" data-id="${t.id}" data-to="done">Tandai selesai</button>
-                                          <button class="btn mini ghost" data-action="move" data-id="${t.id}" data-to="todo">Kembalikan ke To Do</button>`;
-    if (t.status === 'done')  actions = `<button class="btn mini ghost" data-action="move" data-id="${t.id}" data-to="doing">Buka lagi</button>`;
-  }
+function moveButtons(t) {
+  if (!canMove(t)) return '';
+  if (t.status === 'todo')  return `<button class="btn mini" data-action="move" data-id="${t.id}" data-to="doing">Mulai kerjakan</button>`;
+  if (t.status === 'doing') return `<button class="btn mini" data-action="move" data-id="${t.id}" data-to="done">Tandai selesai</button>
+                                    <button class="btn mini ghost" data-action="move" data-id="${t.id}" data-to="todo">Kembalikan ke To Do</button>`;
+  return `<button class="btn mini ghost" data-action="move" data-id="${t.id}" data-to="doing">Buka lagi</button>`;
+}
+
+function taskCard(t, today) {
+  const actions = moveButtons(t);
   return `
-  <article class="task ${t.status === 'done' ? 'is-done' : ''}" tabindex="0" data-action="open-task" data-id="${t.id}" ${editable ? 'draggable="true"' : ''}>
+  <article class="task ${t.status === 'done' ? 'is-done' : ''}" tabindex="0" data-action="open-task" data-id="${t.id}" ${canMove(t) ? 'draggable="true"' : ''}>
     <div class="task-top"><span class="chip w-${t.weight}">${WEIGHT_LABEL[t.weight] || t.weight}</span>${dueChip(t, today)}</div>
     <h4>${esc(t.title)}</h4>
     ${collabLine(t)}
@@ -929,6 +934,7 @@ function openTaskModal(task, ownerId) {
   const isNew = !task;
   const targetOwner = task ? task.owner_id : ownerId;
   const ro = !canEdit(targetOwner);
+  const statusOnly = ro && !!task && canMove(task);
   const t = task || { title: '', status: 'todo', weight: 'sedang', deadline: '', notes: '', collaborators: [] };
   const ownerOpts = state.profiles.map(p => `<option value="${p.id}" ${p.id === targetOwner ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('');
   const dis = ro ? 'disabled' : '';
@@ -937,12 +943,13 @@ function openTaskModal(task, ownerId) {
   <div class="backdrop" data-action="close-modal">
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <h3 id="dlg-title">${isNew ? 'Tambah tugas' : ro ? 'Detail tugas' : 'Edit tugas'}</h3>
+      ${statusOnly ? '<p class="by">Kamu ikut membantu tugas ini, jadi kamu bisa mengubah statusnya.</p>' : ''}
       <div class="field"><label for="f-title">Nama tugas</label><input id="f-title" maxlength="160" value="${esc(t.title)}" ${dis}></div>
       <div class="grid2">
         <div class="field"><label for="f-owner">Dikerjakan oleh</label>
           <select id="f-owner" ${isCeo() && !ro ? '' : 'disabled'}>${ownerOpts}</select></div>
         <div class="field"><label for="f-status">Status</label>
-          <select id="f-status" ${dis}>${STATUSES.map(s => `<option value="${s.key}" ${s.key === t.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select></div>
+          <select id="f-status" ${statusOnly ? '' : dis}>${STATUSES.map(s => `<option value="${s.key}" ${s.key === t.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select></div>
         <div class="field"><label for="f-weight">Bobot tugas</label>
           <select id="f-weight" ${dis}>${Object.keys(WEIGHT_LABEL).map(k => `<option value="${k}" ${k === t.weight ? 'selected' : ''}>${WEIGHT_LABEL[k]} (${CONFIG.WEIGHT_POINTS[k]} poin)</option>`).join('')}</select></div>
         <div class="field"><label for="f-deadline">Tenggat</label>
@@ -956,6 +963,7 @@ function openTaskModal(task, ownerId) {
         <textarea id="f-notes" maxlength="1500" placeholder="Progres, kendala, atau link yang perlu diketahui tim" ${dis}>${esc(t.notes || '')}</textarea></div>
       <div class="dialog-actions">
         ${ro ? '' : `<button class="btn" data-action="save-task" data-id="${task ? task.id : ''}">${isNew ? 'Tambah tugas' : 'Simpan perubahan'}</button>`}
+        ${statusOnly ? `<button class="btn" data-action="save-status" data-id="${task.id}">Simpan status</button>` : ''}
         <button class="btn ghost" data-action="close-modal-btn">${ro ? 'Tutup' : 'Batal'}</button>
         ${!isNew && !ro ? `<button class="btn danger" data-action="delete-task" data-id="${task.id}" style="margin-left:auto">Hapus tugas</button>` : ''}
       </div>
@@ -1006,13 +1014,22 @@ async function deleteTask(id) {
 
 async function setStatus(id, to) {
   const t = state.tasks.find(x => x.id === id);
-  if (!t || t.status === to || !canEdit(t.owner_id)) return;
+  if (!t || t.status === to || !canMove(t)) return;
   const prev = t.status, prevUpd = t.updated_at;
+  const viaKolab = !canEdit(t.owner_id);            // rekan kolaborasi: hanya status, lewat fungsi database
   t.status = to; t.updated_at = new Date().toISOString(); renderMain();   // waktu diperbarui agar langsung naik ke atas di Done
-  const { data, error } = await sb.from('tasks').update({ status: to }).eq('id', id).select('id');
-  if (error || !data || !data.length) {
+  const { data, error } = viaKolab
+    ? await sb.rpc('ubah_status_tugas', { p_id: id, p_status: to })
+    : await sb.from('tasks').update({ status: to }).eq('id', id).select('id');
+  if (error || !data || (!viaKolab && !data.length)) {
     t.status = prev; t.updated_at = prevUpd; renderMain();
-    toast('Status belum berubah. ' + (error ? error.message : 'Kamu tidak punya izin.'), 'error');
+    const belumSql = viaKolab && error && /ubah_status_tugas/.test(error.message || '');
+    toast('Status belum berubah. ' + (belumSql ? 'Jalankan supabase-upgrade-9.sql dulu.' : error ? error.message : 'Kamu tidak punya izin.'), 'error');
+    return;
+  }
+  if (viaKolab) {
+    const o = profileOf(t.owner_id);
+    toast('Status "' + t.title + '" jadi ' + STATUS_LABEL[to] + '.' + (to === 'done' && o ? ' Kalau mau dibuka lagi, buka papan ' + o.full_name + '.' : ''));
   }
 }
 
@@ -1637,6 +1654,7 @@ const actions = {
   'new-task': () => openTaskModal(null, state.selectedId || state.me.id),
   'open-task': el => { const t = state.tasks.find(x => x.id === el.dataset.id); if (t) openTaskModal(t); },
   move: el => setStatus(el.dataset.id, el.dataset.to),
+  'save-status': el => { const to = $('#f-status').value; closeModal(); setStatus(el.dataset.id, to); },
   'save-task': el => saveTask(el.dataset.id || null, el),
   'delete-task': el => deleteTask(el.dataset.id),
   'close-modal-btn': () => closeModal(),
