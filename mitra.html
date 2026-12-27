@@ -304,7 +304,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
         <p class="sub" id="po-today-sub">Belum ada halaqoh dipilih.</p>
         <div class="tbl-wrap" style="max-height:38vh">
           <table>
-            <thead><tr><th>Pemesan</th><th>Menu</th><th class="num">Jml</th><th class="hide-sm">Bayar</th><th></th></tr></thead>
+            <thead><tr><th>Pemesan</th><th>Menu</th><th class="num">Jml</th><th>Bayar</th><th></th></tr></thead>
             <tbody id="tbl-po-today"></tbody>
           </table>
           <p class="empty hidden" id="empty-po-today">Belum ada pesanan tercatat untuk halaqoh &amp; tanggal ini.</p>
@@ -313,7 +313,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
 
       <div class="card">
         <h2>Semua pesanan harian</h2>
-        <p class="sub">Semua pesanan yang pernah tercatat, bisa dicari dan difilter per gelombang. Hapus di sini kalau salah input nama/pesanan.</p>
+        <p class="sub">Semua pesanan yang pernah tercatat, bisa dicari dan difilter per gelombang. Hapus di sini kalau salah input nama/pesanan. Ketuk status bayar untuk mengubahnya. Pesanan tanggal 28 Desember 2026 dan sesudahnya otomatis masuk omset dan stok Kasir, jadi tidak perlu dicatat lagi di sana.</p>
         <div class="controls">
           <div class="chips" id="riw-gel-chips"></div>
           <input type="search" id="riw-cari" placeholder="Cari nama pemesan, halaqoh, menu…">
@@ -321,7 +321,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
         <p class="count"><b id="c-riwpo">0</b> pesanan ditampilkan</p>
         <div class="tbl-wrap">
           <table>
-            <thead><tr><th>Tanggal</th><th>Gel</th><th class="hide-sm">Halaqoh</th><th class="hide-sm">Musyrif</th><th>Pemesan</th><th>Menu</th><th class="num">Jml</th><th class="hide-sm">Bayar</th><th></th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Gel</th><th class="hide-sm">Halaqoh</th><th class="hide-sm">Musyrif</th><th>Pemesan</th><th>Menu</th><th class="num">Jml</th><th>Bayar</th><th></th></tr></thead>
             <tbody id="tbl-riwpo"></tbody>
           </table>
           <p class="empty hidden" id="empty-riwpo">Belum ada pesanan tercatat.</p>
@@ -357,7 +357,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
     <section class="panel" data-panel="penjualan">
       <div class="card">
         <h2>Pencatatan pindah ke Kasir</h2>
-        <p class="sub" style="margin-bottom:0">Penjualan Outlet, Event, dan Mitra, jatah tim, serta ShopeeFood dan GoFood sekarang dicatat di Kasir. Data lama di bawah tetap bisa dilihat dan diunduh.</p>
+        <p class="sub" style="margin-bottom:0">Penjualan Outlet, Event, dan Mitra, privilege tim, serta ShopeeFood dan GoFood sekarang dicatat di Kasir. Data lama di bawah tetap bisa dilihat dan diunduh.</p>
         <p style="margin:12px 0 0"><a class="btn-sm" style="display:inline-block;text-decoration:none" href="../dopamilk-event-pos/index.html">Buka Kasir</a></p>
       </div>
       <div class="card hidden">
@@ -381,7 +381,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
           <div class="f"><label>Jenis harga</label>
             <select id="pj-harga">
               <option value="">Harga normal</option>
-              <option value="tim">Jatah Tim Dopa</option>
+              <option value="tim">Privilege Tim Dopa</option>
             </select>
           </div>
           <div class="f wide hidden" id="pj-tim-wrap"><label>Nama anggota tim</label>
@@ -448,7 +448,7 @@ Kalau Kakak berkenan, boleh kami jelaskan detailnya? Kalau belum bisa juga tidak
         <div class="tile"><div class="lab">Total cup</div><div class="num" id="pj-t-cup">—</div></div>
         <div class="tile"><div class="lab">Total penjualan (setelah diskon)</div><div class="num" id="pj-t-rp">—</div></div>
         <div class="tile"><div class="lab">Total diskon</div><div class="num" id="pj-t-diskon">—</div></div>
-        <div class="tile"><div class="lab">Jatah Tim Dopa (cup)</div><div class="num" id="pj-t-tim">—</div></div>
+        <div class="tile"><div class="lab">Privilege Tim Dopa (cup)</div><div class="num" id="pj-t-tim">—</div></div>
         <div class="tile"><div class="lab">Outlet / Event / Mitra / PNDI</div><div class="num" id="pj-t-split" style="font-size:15px">—</div></div>
       </div>
 
@@ -501,8 +501,8 @@ const ST_CLASS = {'Belum dihubungi':'s-belum','Sudah dihubungi':'s-sudah','Terta
 const ST_COLOR = {'Belum dihubungi':'#B9ADA0','Sudah dihubungi':'#F5A524','Tertarik':'#1E8E5A','Menolak':'#C2403A'};
 const fmtN = (n) => new Intl.NumberFormat('id-ID').format(n);
 
-const HARGA_TIM = 6000;   /* harga jatah Tim Dopa (HPP) per cup, semua menu */
-const DOPA_FAMS = ['Tania'];   /* penerima jatah yang bukan akun dashboard (Dopa fams); tambah nama baru di sini */
+const HARGA_TIM = 6000;   /* harga privilege Tim Dopa (HPP) per cup, semua menu */
+const DOPA_FAMS = ['Tania'];   /* penerima privilege yang bukan akun dashboard (Dopa fams); tambah nama baru di sini */
 
 const state = {
   gel: 'all', jenis: '', status: '', q: '',
@@ -893,6 +893,23 @@ function updatePoLabel(){
   $('#po-halaqoh-label').textContent = r ? ('Gel '+r.gelombang+' · Halaqoh '+r.kelompok+' · '+r.nama) : 'pilih halaqoh di atas';
 }
 
+/* Status bayar bisa diganti dengan mengetuk labelnya. Kasir ikut diperbarui otomatis. */
+function bayarPill(row){
+  const b = document.createElement('button'); b.type='button'; b.className='pill'; b.style.cursor='pointer'; b.style.font='inherit';
+  const lunas = row.bayar === 'Lunas QRIS';
+  b.style.color = lunas ? 'var(--ok)' : 'var(--warn)'; b.textContent = row.bayar;
+  b.title = lunas ? 'Ketuk untuk mengubah jadi Belum bayar' : 'Ketuk kalau sudah lunas';
+  b.addEventListener('click', async () => {
+    const baru = lunas ? 'Belum bayar' : 'Lunas QRIS';
+    if (!confirm('Ubah pesanan ' + row.pemesan + ' jadi "' + baru + '"?')) return;
+    b.disabled = true;
+    const { data, error } = await sb.from('pndi_pesanan').update({ bayar: baru }).eq('id', row.id).select('id');
+    if (error || !data || !data.length) { b.disabled = false; alert('Status bayar belum berubah. ' + (error ? error.message : 'Tidak ada izin.')); return; }
+    await loadLaporan(); loadTodayList();
+  });
+  return b;
+}
+
 async function loadTodayList(){
   const tb = $('#tbl-po-today');
   if (!state.poSel) { tb.innerHTML=''; $('#empty-po-today').classList.add('hidden'); $('#po-today-sub').textContent='Belum ada halaqoh dipilih.'; return; }
@@ -907,9 +924,7 @@ async function loadTodayList(){
     totalCup += row.jumlah; totalRp += (m.harga||0) * row.jumlah;
     const tr = document.createElement('tr');
     tr.append(td(row.pemesan,'nm'), td(m.nama||'—'), td(row.jumlah,'num'));
-    const bTd = document.createElement('td'); bTd.className='hide-sm';
-    const pill = document.createElement('span'); pill.className='pill'; pill.textContent=row.bayar;
-    pill.style.color = row.bayar==='Lunas QRIS' ? 'var(--ok)' : 'var(--warn)'; bTd.appendChild(pill); tr.appendChild(bTd);
+    const bTd = document.createElement('td'); bTd.appendChild(bayarPill(row)); tr.appendChild(bTd);
     const aTd = document.createElement('td');
     const del = document.createElement('button'); del.className='mini ghost'; del.type='button'; del.textContent='Hapus';
     del.addEventListener('click', async () => { if(!confirm('Hapus pesanan '+row.pemesan+'?')) return; await sb.from('pndi_pesanan').delete().eq('id', row.id); loadTodayList(); loadRewardView(); });
@@ -1083,8 +1098,7 @@ function renderRiwayatPesanan(){
   rows.forEach(r => {
     const tr = document.createElement('tr');
     tr.append(td(r.tanggal), td(r.gelombang), td(r.kelompok,'hide-sm'), td(r.musyrif,'hide-sm'), td(r.pemesan,'nm'), td(r.menuNama), td(r.jumlah,'num'));
-    const bTd = document.createElement('td'); bTd.className='hide-sm'; const pill=document.createElement('span'); pill.className='pill';
-    pill.style.color = r.bayar==='Lunas QRIS' ? 'var(--ok)' : 'var(--warn)'; pill.textContent=r.bayar; bTd.appendChild(pill); tr.appendChild(bTd);
+    const bTd = document.createElement('td'); bTd.appendChild(bayarPill(r)); tr.appendChild(bTd);
     const aTd = document.createElement('td'); const del=document.createElement('button'); del.className='mini ghost'; del.type='button'; del.textContent='Hapus';
     del.addEventListener('click', async () => { if(!confirm('Hapus pesanan '+r.pemesan+'?')) return; await sb.from('pndi_pesanan').delete().eq('id', r.id); await loadLaporan(); loadTodayList(); loadRewardView(); });
     aTd.appendChild(del); tr.appendChild(aTd);
@@ -1158,7 +1172,7 @@ function pjDiskonCalc(){
 }
 
 function updatePjPreview(){
-  /* jatah Tim: harga tetap, tidak bisa digabung dengan diskon */
+  /* privilege Tim: harga tetap, tidak bisa digabung dengan diskon */
   const isTim = $('#pj-harga').value === 'tim';
   $('#pj-tim-wrap').classList.toggle('hidden', !isTim);
   $('#pj-dk-tipe').disabled = isTim;
@@ -1174,7 +1188,7 @@ function updatePjPreview(){
   if (!c.m.id) { box.textContent = 'Pilih menu dulu.'; return; }
   if (tipe && c.raw !== '' && c.err) { box.classList.add('err'); box.textContent = c.err; return; }
   box.textContent = c.tim
-    ? 'Jatah Tim Dopa: Rp' + fmtN(HARGA_TIM) + ' × ' + c.jumlah + ' cup = Rp' + fmtN(c.sub)
+    ? 'Privilege Tim Dopa: Rp' + fmtN(HARGA_TIM) + ' × ' + c.jumlah + ' cup = Rp' + fmtN(c.sub)
     : c.rp > 0
       ? 'Subtotal Rp' + fmtN(c.sub) + ' − diskon Rp' + fmtN(c.rp) + ' = Rp' + fmtN(c.net)
       : 'Total Rp' + fmtN(c.sub);
@@ -1211,7 +1225,7 @@ async function initPenjualan(){
   $('#pj-jumlah').addEventListener('input', updatePjPreview);
   $('#pj-dk-tipe').addEventListener('change', updatePjPreview);
   $('#pj-harga').addEventListener('change', updatePjPreview);
-  $('#pj-harga').options[1].textContent = 'Jatah Tim Dopa (Rp' + fmtN(HARGA_TIM) + '/cup)';
+  $('#pj-harga').options[1].textContent = 'Privilege Tim Dopa (Rp' + fmtN(HARGA_TIM) + '/cup)';
   loadTimNames();
   $('#pj-dk-nilai').addEventListener('input', updatePjPreview);
 
@@ -1339,11 +1353,11 @@ async function submitPenjualan(){
     if (!timNama) { msg.innerHTML = '<div class="msg-err">Isi nama anggota tim dulu.</div>'; return; }
     const saran = [...$('#pj-tim-list').options].find(o => o.value.toLowerCase() === timNama.toLowerCase());
     if (saran) timNama = saran.value;   /* samakan huruf besar/kecil dengan nama di daftar tim */
-    /* jatah 1 kali per minggu (Senin–Minggu) per orang: ingatkan kalau sudah terpakai */
+    /* privilege 1 kali per minggu (Senin–Minggu) per orang: ingatkan kalau sudah terpakai */
     await loadPenjualan();
     const ws = toISO(startOfWeek(new Date(tanggal + 'T00:00:00'))), we = toISO(endOfWeek(new Date(tanggal + 'T00:00:00')));
     const dup = state.penjualan.filter(p => p.jenis_harga === 'tim' && String(p.pembeli_tim || '').trim().toLowerCase() === timNama.toLowerCase() && p.tanggal >= ws && p.tanggal <= we);
-    if (dup.length && !confirm(timNama + ' sudah memakai jatah Tim minggu ini (' + dup.map(p => fmtIDShort(p.tanggal) + ', ' + p.jumlah + ' cup').join('; ') + ').\n\nTetap simpan sebagai pembelian jatah Tim lagi?')) return;
+    if (dup.length && !confirm(timNama + ' sudah memakai privilege Tim minggu ini (' + dup.map(p => fmtIDShort(p.tanggal) + ', ' + p.jumlah + ' cup').join('; ') + ').\n\nTetap simpan sebagai pembelian privilege Tim lagi?')) return;
   }
   if (tanggal !== todayISO() && !confirm('Tanggal yang dipilih ' + fmtIDShort(tanggal) + ', BUKAN hari ini (' + fmtIDShort(todayISO()) + ').\n\nTetap simpan dengan tanggal itu?')) return;
   await loadPenjualan();
@@ -1354,7 +1368,7 @@ async function submitPenjualan(){
     harga_satuan: tim ? HARGA_TIM : (m.harga || 0), metode_bayar: bayar, catatan,
     dicatat_oleh: state.authUserId || null
   };
-  /* kolom jatah Tim hanya dikirim kalau dipakai, jadi penjualan biasa tetap jalan */
+  /* kolom privilege Tim hanya dikirim kalau dipakai, jadi penjualan biasa tetap jalan */
   if (tim) { payload.jenis_harga = 'tim'; payload.pembeli_tim = timNama; }
   /* kolom diskon hanya dikirim kalau memang ada diskon, jadi penjualan biasa tetap jalan */
   const dk = pjDiskonCalc();
@@ -1371,7 +1385,7 @@ async function submitPenjualan(){
   if (error) {
     const em = error.message || '';
     const hint = /diskon/i.test(em) ? 'Fitur diskon belum aktif di database. Jalankan supabase-upgrade-2.sql dulu.'
-      : /jenis_harga|pembeli_tim/i.test(em) ? 'Fitur jatah Tim belum aktif di database. Jalankan supabase-upgrade-4.sql dulu.'
+      : /jenis_harga|pembeli_tim/i.test(em) ? 'Fitur privilege Tim belum aktif di database. Jalankan supabase-upgrade-4.sql dulu.'
       : /metode_bayar|check constraint|enum/i.test(em) ? 'Pilihan bayar ini belum diizinkan di database. Jalankan supabase-upgrade-4.sql dulu.'
       : em;
     msg.innerHTML = '<div class="msg-err">Gagal menyimpan: ' + hint + '</div>'; return;
@@ -1533,7 +1547,7 @@ function renderPenjualan(){
     const dkTd = td(r.diskon>0 ? '−Rp'+fmtN(r.diskon) : '—', 'num hide-sm');
     if (r.diskonKet) { const sp=document.createElement('span'); sp.className='when'; sp.textContent=r.diskonKet; dkTd.appendChild(sp); }
     const mTd = td(r.menuNama,'nm');
-    if (r.jenis === 'tim') { const sp = document.createElement('span'); sp.className = 'when'; sp.textContent = 'Jatah Tim' + (r.pembeli ? ' · ' + r.pembeli : ''); mTd.appendChild(sp); }
+    if (r.jenis === 'tim') { const sp = document.createElement('span'); sp.className = 'when'; sp.textContent = 'Privilege Tim' + (r.pembeli ? ' · ' + r.pembeli : ''); mTd.appendChild(sp); }
     tr.append(td(r.chNama,'hide-sm'), mTd, td(r.jumlah,'num'), dkTd, td('Rp'+fmtN(r.total||0),'num hide-sm'));
     const bTd = document.createElement('td'); bTd.className='hide-sm'; const pill=document.createElement('span'); pill.className='pill'; pill.textContent=r.bayar; bTd.appendChild(pill); tr.appendChild(bTd);
     const aTd = document.createElement('td'); const del = document.createElement('button'); del.className='mini ghost'; del.type='button'; del.textContent='Hapus';
@@ -1634,7 +1648,7 @@ function buatPdfPenjualan(){
   doc.text('Cara bayar dan channel adalah dua cara membagi total yang sama, jadi tidak dijumlahkan satu sama lain.', 14, y);
   doc.setFontSize(10); doc.setTextColor(30,30,30);
   doc.text('Total diskon: Rp' + fmtN(totalDiskon), 14, y + 7);
-  doc.text('Jatah Tim Dopa: ' + fmtN(totalTim) + ' cup', 14, y + 13);
+  doc.text('Privilege Tim Dopa: ' + fmtN(totalTim) + ' cup', 14, y + 13);
   y += 22;
   if (y > 255) { doc.addPage(); y = 20; }
   doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(...navy);

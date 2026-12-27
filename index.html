@@ -680,6 +680,7 @@ function renderApp() {
     <div class="me">
       <div class="me-text"><b>${esc(me.full_name)}</b> <small>${esc(me.job_title || '')}</small></div>
       ${avatar(me)}
+      ${window.self === window.top ? `<a class="btn mini admin-link" href="dopa.html">Satu layar</a>` : ''}
       ${state.isAdmin ? `<a class="btn mini admin-link" href="mitra.html">Dashboard PNDI</a>` : ''}
       <button class="btn ghost mini" data-action="logout">Keluar</button>
     </div>
