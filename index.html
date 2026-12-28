@@ -198,6 +198,10 @@
   /* semua anggota selalu sebaris (tidak ada yang turun ke bawah); kalau tidak muat, geser ke samping */
   .lanes{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(200px,1fr); gap:12px; align-items:stretch; overflow-x:auto; padding-bottom:10px}
   .lane{background:rgba(255,255,255,.75); border:2px solid var(--blue-line); border-radius:var(--r-card); padding:12px; min-height:200px; min-width:0}
+  .lane-nav{position:sticky; bottom:12px; z-index:15; display:flex; justify-content:center; gap:8px; margin-top:12px; pointer-events:none}
+  .lane-nav[hidden]{display:none}
+  .lane-nav .btn{pointer-events:auto; box-shadow:0 4px 14px rgba(11,52,189,.28)}
+  .lane-nav .btn:disabled{opacity:.45}
   .lane.over{border-color:var(--blue); background:var(--blue-wash)}
   .lane-head{display:flex; align-items:center; gap:10px}
   .lane-name{flex:1; min-width:0; line-height:1.25}
@@ -870,6 +874,7 @@ function taskCard(t, today) {
 
 /* ---------- atur beban (khusus CEO) ---------- */
 function renderBalance() {
+  const oldLanes = $('.lanes'), keepX = oldLanes ? oldLanes.scrollLeft : 0;   // posisi geser tidak kembali ke awal
   const today = todayStr();
   const lvl = { high: 0, mid: 0, low: 0 };
   state.profiles.forEach(p => { lvl[workload(p.id).level.k]++; });
@@ -894,8 +899,26 @@ function renderBalance() {
     <div class="summary" style="margin-bottom:18px" aria-label="Ringkasan beban tim">
       <span><b>${lvl.high}</b> penuh</span><span><b>${lvl.mid}</b> pas</span><span><b>${lvl.low}</b> longgar</span>
     </div>
-    <div class="lanes">${lanes}</div>`;
+    <div class="lanes">${lanes}</div>
+    <div class="lane-nav" hidden>
+      <button class="btn" type="button" data-action="slide-lanes" data-dir="-1" aria-label="Geser ke anggota sebelumnya">‹ Geser</button>
+      <button class="btn" type="button" data-action="slide-lanes" data-dir="1" aria-label="Geser ke anggota berikutnya">Geser ›</button>
+    </div>`;
+  const box = $('.lanes');
+  box.scrollLeft = keepX;
+  box.addEventListener('scroll', syncLaneNav, { passive: true });
+  syncLaneNav();
 }
+/* tombol geser hanya muncul kalau semua anggota tidak muat di layar */
+function syncLaneNav() {
+  const box = $('.lanes'), nav = $('.lane-nav');
+  if (!box || !nav) return;
+  const max = box.scrollWidth - box.clientWidth;
+  nav.hidden = max <= 4;
+  const [kiri, kanan] = nav.querySelectorAll('button');
+  kiri.disabled = box.scrollLeft <= 4; kanan.disabled = box.scrollLeft >= max - 4;
+}
+window.addEventListener('resize', syncLaneNav);
 
 function laneCard(t, today) {
   const opts = state.profiles.map(p => `<option value="${p.id}" ${p.id === t.owner_id ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('');
@@ -1664,6 +1687,10 @@ function attShift(delta) {
 /* ---------- interaksi ---------- */
 const actions = {
   nav: el => setView(el.dataset.view),
+  'slide-lanes': el => {
+    const box = $('.lanes'), lane = $('.lane');
+    if (box && lane) box.scrollBy({ left: Number(el.dataset.dir) * (lane.offsetWidth + 12), behavior: 'smooth' });
+  },
   'pick-member': el => { state.selectedId = el.dataset.id; state.view = 'board'; renderMain(); window.scrollTo({ top: 0 }); },
   'new-task': () => openTaskModal(null, state.selectedId || state.me.id),
   'open-task': el => { const t = state.tasks.find(x => x.id === el.dataset.id); if (t) openTaskModal(t); },
