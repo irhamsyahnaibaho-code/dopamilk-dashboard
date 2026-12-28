@@ -195,8 +195,9 @@
   .help-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px}
 
   /* ---------- atur beban ---------- */
-  .lanes{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; align-items:start}
-  .lane{background:rgba(255,255,255,.75); border:2px solid var(--blue-line); border-radius:var(--r-card); padding:14px; min-height:200px}
+  /* semua anggota selalu sebaris (tidak ada yang turun ke bawah); kalau tidak muat, geser ke samping */
+  .lanes{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(200px,1fr); gap:12px; align-items:stretch; overflow-x:auto; padding-bottom:10px}
+  .lane{background:rgba(255,255,255,.75); border:2px solid var(--blue-line); border-radius:var(--r-card); padding:12px; min-height:200px; min-width:0}
   .lane.over{border-color:var(--blue); background:var(--blue-wash)}
   .lane-head{display:flex; align-items:center; gap:10px}
   .lane-name{flex:1; min-width:0; line-height:1.25}
@@ -351,6 +352,11 @@
     .col,.lane{flex:0 0 84%; scroll-snap-align:start}
     .me-text{display:none}
     .apic{display:none}
+  }
+  /* tablet tegak: 3 status sekaligus, dan sekitar 3 anggota di Atur beban */
+  @media (min-width:641px) and (max-width:900px){
+    .col{flex:1 1 0; min-width:0; padding:12px}
+    .lane{flex:0 0 224px}
   }
   @media (max-width:640px){
     .day{min-height:58px; padding:4px; gap:2px}
@@ -778,6 +784,12 @@ function doneTime(t) {
   const v = Date.parse(t.updated_at || t.created_at || '');
   return isNaN(v) ? 0 : v;
 }
+/* tenggat paling dekat (termasuk yang sudah lewat) di atas; tanpa tenggat di bawah.
+   Tenggat sama: urutan lama (waktu dibuat) dipertahankan. */
+function byDeadline(a, b) {
+  const x = a.deadline || '9999-12-31', y = b.deadline || '9999-12-31';
+  return x < y ? -1 : x > y ? 1 : 0;
+}
 function renderBoard() {
   const p = profileOf(state.selectedId) || state.me;
   const editable = canEdit(p.id);
@@ -793,6 +805,7 @@ function renderBoard() {
   const cols = STATUSES.map(s => {
     const items = mine.filter(t => t.status === s.key);
     // Done: yang paling baru selesai di paling atas (waktu terakhir diubah = saat dipindah ke Done)
+    if (s.key === 'todo') items.sort(byDeadline);
     if (s.key === 'done') items.sort((a, b) => doneTime(b) - doneTime(a));
     const cards = items.map(t => taskCard(t, today)).join('') ||
       `<div class="empty">${s.key === 'todo' ? 'Belum ada tugas di antrian.' : s.key === 'doing' ? 'Belum ada yang dikerjakan.' : 'Belum ada yang selesai.'}</div>`;
@@ -862,7 +875,7 @@ function renderBalance() {
   state.profiles.forEach(p => { lvl[workload(p.id).level.k]++; });
   const lanes = state.profiles.map(p => {
     const wl = workload(p.id);
-    const items = state.tasks.filter(t => t.owner_id === p.id && t.status !== 'done');
+    const items = state.tasks.filter(t => t.owner_id === p.id && t.status !== 'done').sort(byDeadline);
     const cards = items.map(t => laneCard(t, today)).join('') || `<div class="empty">Belum ada tugas aktif. Siap menerima tugas.</div>`;
     return `
     <section class="lane" data-owner="${p.id}" aria-label="Beban ${esc(p.full_name)}">
@@ -877,7 +890,7 @@ function renderBalance() {
 
   $('#main').innerHTML = `
     <h1 class="page-title">Atur beban kerja</h1>
-    <p class="page-sub">Seret kartu tugas dari anggota yang bebannya penuh ke anggota yang masih longgar. Di HP, pakai pilihan "Pindah ke". Perubahan langsung tersimpan.</p>
+    <p class="page-sub">Seret kartu tugas dari anggota yang bebannya penuh ke anggota yang masih longgar. Di HP dan tablet, geser ke samping untuk melihat anggota lain dan pakai pilihan "Pindah ke". Perubahan langsung tersimpan.</p>
     <div class="summary" style="margin-bottom:18px" aria-label="Ringkasan beban tim">
       <span><b>${lvl.high}</b> penuh</span><span><b>${lvl.mid}</b> pas</span><span><b>${lvl.low}</b> longgar</span>
     </div>
