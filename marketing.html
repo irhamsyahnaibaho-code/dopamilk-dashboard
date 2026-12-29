@@ -65,7 +65,7 @@
   .kosong{padding:34px 18px; text-align:center; font-weight:600; color:var(--muted)}
   .chip{display:inline-block; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap}
   .s-belum{background:#EEF1FB; color:var(--muted)} .s-dikontak{background:var(--yellow-wash); color:var(--warn)} .s-merespons{background:var(--blue-wash); color:var(--blue-ink)}
-  .s-tester{background:var(--blue); color:#fff} .s-deal{background:var(--ok-wash); color:var(--ok)} .s-ditolak{background:var(--bad-wash); color:var(--bad)} .s-nanti{background:#fff; color:var(--muted); box-shadow:inset 0 0 0 1.5px var(--blue-line)}
+  .s-diskusi{background:#CFDCFF; color:var(--blue-ink)} .s-tester{background:var(--blue); color:#fff} .s-deal{background:var(--ok-wash); color:var(--ok)} .s-ditolak{background:var(--bad-wash); color:var(--bad)} .s-nanti{background:#fff; color:var(--muted); box-shadow:inset 0 0 0 1.5px var(--blue-line)}
 
   .tirai{position:fixed; inset:0; z-index:40; background:rgba(16,26,69,.5); display:grid; place-items:center; padding:14px}
   .kotak{background:#fff; border-radius:18px; width:min(1020px,100%); max-height:calc(100dvh - 28px); display:flex; flex-direction:column; overflow:hidden}
@@ -76,7 +76,7 @@
   .ki{overflow:auto; padding:14px 18px 18px; -webkit-overflow-scrolling:touch}
   .dua{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:22px}
   .dua h3,.blok h3{font-size:16.5px; margin-bottom:8px}
-  .isian{display:grid; gap:9px} .baris2{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .isian{display:grid; gap:9px; align-content:start} .baris2{display:grid; grid-template-columns:1fr 1fr; gap:9px}
   .kirim{display:flex; flex-wrap:wrap; gap:8px} .kurang{color:var(--bad); font-weight:700; font-size:13.5px}
   .bantu{font-size:13px; color:var(--muted); font-weight:600}
   .pilih{display:flex; flex-wrap:wrap; gap:7px}
@@ -132,10 +132,10 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const JALUR = { katering: 'Katering', wo: 'Wedding organizer', gedung: 'Gedung', pameran: 'Pameran', hotel: 'Hotel' };
-const STATUS = { belum: 'Belum dikontak', dikontak: 'Menunggu balasan', merespons: 'Sudah merespons', tester: 'Tester / meeting', deal: 'Deal', ditolak: 'Menolak', nanti: 'Hubungi nanti' };
-const AKSI = { kontak: 'Sudah kami hubungi', merespons: 'Dia merespons', tester: 'Tester / meeting', deal: 'Deal', ditolak: 'Menolak', nanti: 'Hubungi nanti', catatan: 'Catatan saja' };
-const CARA = { wa: 'WhatsApp', telepon: 'Telepon', dm: 'DM Instagram', email: 'Email', ketemu: 'Ketemu langsung' };
-const AKTIF = ['dikontak', 'merespons', 'tester'];
+const STATUS = { belum: 'Belum dikontak', dikontak: 'Menunggu balasan', merespons: 'Merespons', diskusi: 'Ngobrol', tester: 'Tester', deal: 'Deal', ditolak: 'Menolak', nanti: 'Hubungi nanti' };
+const AKSI = { kontak: 'Sudah kami hubungi', merespons: 'Dia merespons', diskusi: 'Sudah ngobrol', tester: 'Tester diantar', deal: 'Deal', ditolak: 'Menolak', nanti: 'Hubungi nanti', catatan: 'Catatan saja' };
+const CARA = { wa: 'WhatsApp', zoom: 'Zoom', telepon: 'Telepon', dm: 'DM Instagram', email: 'Email', ketemu: 'Ketemu langsung' };
+const AKTIF = ['dikontak', 'merespons', 'diskusi', 'tester'];
 const TARGET = { dikontak: 30, tester: 10, deal: 2 };          // dari playbook, sampai minggu ke-6 dan ke-10
 const MULAI_KONTAK = '2027-01-11';                              // playbook: minggu 1 dan 2 untuk persiapan
 
@@ -210,7 +210,7 @@ function kerangka() {
 function gambar() {
   $$('.tabs button').forEach(b => b.dataset.v === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (S.tab === 'template') return gambarTemplate();
-  $('#isi').innerHTML = `${kini() < MULAI_KONTAK ? `<p class="info">Menurut playbook, sampai 10 Januari waktunya menyiapkan paket, HPP, one-pager, dan kit tester. Kontak pertama dimulai 11 Januari.</p>` : ''}
+  $('#isi').innerHTML = `${kini() < MULAI_KONTAK ? `<p class="info">Menurut playbook, sampai 10 Januari waktunya persiapan. Sebelum compro dikirim, pastikan harga paket di dalamnya sudah sesuai HPP terbaru.</p>` : ''}
     <div class="saring" id="saring" role="group" aria-label="Saring status"></div>
     <div class="cari"><input type="search" id="q" placeholder="Cari nama, alamat, atau nomor" aria-label="Cari kontak" value="${esc(S.q)}">
       <select id="fj" aria-label="Jalur"><option value="">Semua jalur</option>${opsi(JALUR, S.jalur)}</select>
@@ -242,7 +242,7 @@ function segarkan() {
   $('#saring').innerHTML = [['semua', 'Semua'], ['fu', 'Perlu follow up'], ...Object.entries(STATUS)].map(([v, l]) =>
     `<button data-a="saring" data-v="${v}" aria-pressed="${S.f === v}" class="${v === 'fu' && n(v) ? 'panas' : ''}"><b>${n(v)}</b>${l}</button>`).join('');
   const all = S.kontak;
-  $('#target').innerHTML = `<span>Target playbook:</span><span><b>${all.filter(k => k.kontak_pertama).length} dari ${TARGET.dikontak}</b> dikontak</span><span><b>${all.filter(k => k.tester_tgl).length} dari ${TARGET.tester}</b> tester atau meeting (keduanya sampai 7 Feb)</span><span><b>${all.filter(k => k.status === 'deal').length} dari ${TARGET.deal}</b> mitra sepakat (sampai 7 Mar)</span>`;
+  $('#target').innerHTML = `<span>Target playbook:</span><span><b>${all.filter(k => k.kontak_pertama).length} dari ${TARGET.dikontak}</b> dikontak</span><span><b>${all.filter(k => k.diskusi_tgl || k.tester_tgl).length} dari ${TARGET.tester}</b> ngobrol atau tester (keduanya sampai 7 Feb)</span><span><b>${all.filter(k => k.status === 'deal').length} dari ${TARGET.deal}</b> mitra sepakat (sampai 7 Mar)</span>`;
   const list = dasar.filter(k => S.f === 'semua' || (S.f === 'fu' ? perluFU(k) : k.status === S.f))
     .sort((a, b) => peringkat(a) - peringkat(b) || (a.status === 'belum' ? 0 : (a.follow_up || '').localeCompare(b.follow_up || '')) || a.urut - b.urut);
   $('#daftar').innerHTML = list.length ? `<div class="brs kepala"><span>Mitra</span><span>Status</span><span>Follow up</span><span>PIC</span><span>Catatan terakhir</span><span></span></div>` + list.map(k => {
@@ -265,6 +265,8 @@ function pengirim() {
 function templateAwal(k) {
   const mitra = k.jalur === 'katering' || k.jalur === 'wo';
   if (k.status === 'tester') return 'setelah-tester';
+  if (k.status === 'diskusi') return 'tawar-tester';
+  if (k.status === 'merespons') return 'ajak-ngobrol';
   if (k.status === 'ditolak') return 'tutup-sopan';
   if (k.status === 'dikontak' || k.status === 'nanti') return mitra ? 'follow-up' : 'follow-up-venue';
   if (k.status === 'belum') return k.jalur === 'wo' && !k.wa && k.instagram ? 'dm-ig' : { katering: 'katering-wo', wo: 'katering-wo', gedung: 'gedung', hotel: 'hotel', pameran: 'pameran' }[k.jalur];
@@ -296,12 +298,12 @@ function bukaKontak(id) {
   jendela(kepala(k.nama, `<p><span class="chip s-${k.status}">${STATUS[k.status]}</span> ${JALUR[k.jalur]}${k.jumlah_kontak ? ` · sudah ${k.jumlah_kontak} kali dihubungi` : ''}</p><p>${esc(tlp || 'Kontak belum ada, cari dulu lalu isi lewat Edit data.')}</p>${k.alamat || k.info ? `<p>${esc([k.alamat, k.info].filter(Boolean).join('. '))}</p>` : ''}`) +
   `<div class="ki"><div class="dua"><section class="isian"><h3 style="margin:0">1. Hubungi</h3>
     ${baru ? `<p class="info" style="margin:0">Baru dihubungi ${k.kontak_terakhir === kini() ? 'hari ini' : tgl(k.kontak_terakhir)}. Tunggu sampai jadwal follow up, jangan menekan.</p>` : ''}
-    ${k.jalur === 'hotel' && k.status === 'belum' ? `<p class="info" style="margin:0">Hotel dibuka paling akhir, setelah ada 2 sampai 3 event sebagai portofolio.</p>` : ''}
+    ${k.jalur === 'hotel' && k.status === 'belum' ? `<p class="info" style="margin:0">Menurut playbook, hotel dihubungi paling akhir, setelah ada 2 sampai 3 event pernikahan.</p>` : ''}
     <label class="f">Template pesan<select id="tp"><option value="">Tulis sendiri</option>${grup('pesan', 'Pesan')}${grup('jawaban', 'Jawab keberatan')}</select></label><p class="bantu" id="tpb"></p>
     <div class="baris2"><label class="f">Nama orangnya<input id="nh" value="${esc(k.narahubung || '')}" placeholder="Kosongkan kalau belum tahu"></label><label class="f">Nama pengirim<input id="pg" value="${esc(S.buka.isi.Pengirim)}"></label></div>
     <div class="baris2" id="isian"></div>
     <label class="f" id="wsj" hidden>Subjek email<input id="sj"></label>
-    <label class="f">Isi pesan<textarea id="ps" rows="8"></textarea></label><p class="kurang" id="krg" role="status"></p>
+    <label class="f">Isi pesan<textarea id="ps" rows="8"></textarea></label><p class="info" id="cp" style="margin:0" hidden>Jangan lupa lampirkan PDF compro. WhatsApp tidak bisa melampirkan file otomatis.${/^https:\/\//.test(S.set.compro || '') ? ` <a href="${esc(S.set.compro)}" target="_blank" rel="noopener">Buka compro</a>` : ''}</p><p class="kurang" id="krg" role="status"></p>
     <div class="kirim">${k.wa ? '<button class="btn" data-a="kirim" data-v="wa">Buka WhatsApp</button>' : ''}${k.email ? '<button class="btn" data-a="kirim" data-v="email">Buka email</button>' : ''}${k.instagram ? '<button class="btn ghost" data-a="kirim" data-v="dm">Salin, buka Instagram</button>' : ''}${k.telepon ? '<button class="btn ghost" data-a="kirim" data-v="telepon">Telepon</button>' : ''}${/^https:\/\//.test(k.web || '') ? '<button class="btn ghost" data-a="kirim" data-v="web">Buka website</button>' : ''}<button class="btn ghost" data-a="kirim" data-v="salin">Salin pesan</button></div></section>
   <section><h3>2. Catat perkembangannya</h3><form class="isian" id="cat"><div class="pilih" role="radiogroup" aria-label="Perkembangan">${Object.entries(AKSI).map(([v, l]) => `<label><input type="radio" name="ak" value="${v}"><span>${l}</span></label>`).join('')}</div>
     <div class="baris2"><label class="f" id="wcr" hidden>Lewat<select id="cr">${opsi(CARA, k.wa ? 'wa' : k.telepon ? 'telepon' : k.email ? 'email' : 'dm')}</select></label><label class="f" id="wfu" hidden>Follow up lagi<input type="date" id="fu"></label></div>
@@ -312,7 +314,8 @@ function bukaKontak(id) {
     <div class="kaki"><button class="btn ghost" data-a="edit">Edit data</button>${S.ceo ? '<button class="btn danger" data-a="hapus">Hapus kontak</button>' : ''}</div></section></div></div>`);
   const ganti = () => {
     const t = S.tpl.find(x => x.id === $('#tp').value); S.buka.base = t ? t.isi : ''; S.buka.subj = t ? t.subjek || '' : '';
-    $('#tpb').textContent = t ? t.petunjuk || '' : ''; $('#wsj').hidden = !(k.email && S.buka.subj); susun(k, true);
+    $('#tpb').textContent = t ? t.petunjuk || '' : ''; $('#wsj').hidden = !(k.email && S.buka.subj);
+    $('#cp').hidden = !(t && t.grup === 'pesan' && k.status === 'belum' && /company profile/i.test(t.isi) && t.id !== 'dm-ig'); susun(k, true);
   };
   $('#tp').value = templateAwal(k); if ($('#tp').selectedIndex < 0) $('#tp').value = '';
   $('#tp').addEventListener('change', ganti);
@@ -360,19 +363,20 @@ async function kirim(v) {
   if (v === 'dm' || v === 'salin') { const s = salin(p); if (v === 'dm') buka('https://www.instagram.com/' + encodeURIComponent(k.instagram) + '/'); toast(await s ? 'Pesan disalin, tinggal tempel.' : 'Gagal menyalin. Blok teksnya lalu salin manual.', !await s); }
   if (v === 'web' || v === 'salin') return;
   $('input[name=ak][value=kontak]').checked = true; $('#cr').value = v; aksiDipilih(k);
-  $('#fub').textContent = 'Sudah benar-benar terkirim atau tersambung? Klik Simpan perkembangan supaya tercatat.';
+  $('#fub').textContent = 'Pesan dan compro sudah terkirim? Klik Simpan perkembangan supaya tercatat.';
 }
 
 /* jadwal follow up mengikuti ritme 10 hari di playbook */
 function saranFU(k, a) {
   const n = k.jumlah_kontak;
   if (a === 'kontak') {
-    if (k.status === 'tester' || k.status === 'merespons') return [plus(3), ''];
+    if (['merespons', 'diskusi', 'tester'].includes(k.status)) return [plus(3), ''];
     if (n === 0) return [plus(3), 'Hari ke-3: kirim satu pesan tindak lanjut kalau belum dibalas.'];
     if (n === 1) { const h10 = plus(10, k.kontak_pertama || kini()); return [h10 > plus(1) ? h10 : plus(2), 'Hari ke-10: telepon sekali.']; }
     return [plus(3), 'Sudah dihubungi beberapa kali. Kalau tetap tidak ada kabar, pilih Hubungi nanti.'];
   }
-  if (a === 'merespons') return [plus(2), 'Atur jadwal antar tester 12 cup dan one-pager.'];
+  if (a === 'merespons') return [plus(1), 'Atur jadwal ngobrol. Kalau sudah janjian, isi dengan tanggal janjinya.'];
+  if (a === 'diskusi') return [plus(2), 'Tulis hasil obrolannya. Kalau cocok, lanjut tawarkan tester.'];
   if (a === 'tester') return [plus(2), 'Tanyakan kesannya, lalu tawarkan uji coba di satu acara.'];
   if (a === 'nanti') return [plus(30), 'Akan muncul lagi di Perlu follow up pada tanggal ini.'];
   if (a === 'ditolak') return ['', 'Tulis alasannya di catatan, berguna untuk pitch berikutnya.'];
@@ -382,15 +386,15 @@ function saranFU(k, a) {
 const aksiKini = () => ($('input[name=ak]:checked') || {}).value;
 function aksiDipilih(k) {
   const a = aksiKini(), [d, b] = saranFU(k, a);
-  $('#wcr').hidden = a !== 'kontak'; $('#wfu').hidden = a === 'ditolak' || a === 'deal'; $('#fu').value = d; $('#fub').textContent = a === 'deal' ? 'Catat acara dan kesepakatannya.' : b; $('#cer').textContent = '';
+  $('#wcr').hidden = a !== 'kontak' && a !== 'diskusi'; $('#wfu').hidden = a === 'ditolak' || a === 'deal'; $('#fu').value = d; $('#fub').textContent = a === 'deal' ? 'Catat acara dan kesepakatannya.' : b; $('#cer').textContent = '';
 }
 async function simpanCatat(k) {
   const a = aksiKini(), c = $('#ct').value.trim(), fu = $('#wfu').hidden ? '' : $('#fu').value;
   if (!a) return void ($('#cer').textContent = 'Pilih dulu perkembangannya.');
   if (a === 'catatan' && !c) return void ($('#cer').textContent = 'Tulis catatannya dulu.');
-  if (['kontak', 'merespons', 'tester'].includes(a) && !fu) return void ($('#cer').textContent = 'Isi tanggal follow up supaya tidak terlupa.');
+  if (['kontak', 'merespons', 'diskusi', 'tester'].includes(a) && !fu) return void ($('#cer').textContent = 'Isi tanggal follow up supaya tidak terlupa.');
   const b = $('#smp'); b.disabled = true;
-  const { data, error } = await sb.rpc('mkt_catat', { p_kontak: k.id, p_aksi: a, p_cara: a === 'kontak' ? $('#cr').value : null, p_catatan: c || null, p_follow_up: fu || null });
+  const { data, error } = await sb.rpc('mkt_catat', { p_kontak: k.id, p_aksi: a, p_cara: a === 'kontak' || a === 'diskusi' ? $('#cr').value : null, p_catatan: c || null, p_follow_up: fu || null });
   if (error) { b.disabled = false; $('#cer').textContent = 'Belum tersimpan: ' + error.message; return; }
   let baru = Array.isArray(data) ? data[0] : data;
   const nh = $('#nh').value.trim();
@@ -418,7 +422,7 @@ function formKontak(k) {
     const sama = S.kontak.find(x => (!k || x.id !== k.id) && (x.nama.toLowerCase() === g('k1').toLowerCase() || (wa && x.wa === wa)));
     if (sama && !formKontak.yakin) { formKontak.yakin = true; return salah(`Mirip dengan "${sama.nama}" yang sudah ada. Klik Simpan lagi kalau memang berbeda.`); }
     const d = { nama: g('k1'), jalur: g('k2'), narahubung: g('k3') || null, telepon: g('k4') || null, wa: wa || null, email: g('k6') || null, instagram: g('k7').replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/[/?].*$/, '') || null, alamat: g('k8') || null, info: g('k9') || null };
-    if (k) { d.status = g('k0'); if (d.status !== k.status && !AKTIF.includes(d.status)) d.follow_up = null; if (d.status === 'belum' && k.status !== 'belum') Object.assign(d, { kontak_pertama: null, kontak_terakhir: null, jumlah_kontak: 0, tester_tgl: null }); }
+    if (k) { d.status = g('k0'); if (d.status !== k.status && !AKTIF.includes(d.status)) d.follow_up = null; if (d.status === 'belum' && k.status !== 'belum') Object.assign(d, { kontak_pertama: null, kontak_terakhir: null, jumlah_kontak: 0, tester_tgl: null, diskusi_tgl: null }); }
     const b = $('#fk .btn'); b.disabled = true;
     const r = k ? await sb.from('mkt_kontak').update(d).eq('id', k.id).select() : await sb.from('mkt_kontak').insert(d).select();
     if (r.error || !r.data.length) { b.disabled = false; return salah('Belum tersimpan: ' + (r.error ? r.error.message : 'tidak ada izin.')); }
@@ -435,11 +439,11 @@ function tanyaHapus(k) {
 const sorot = s => esc(s).replace(/\[[^\]\n]+\]/g, '<mark>$&</mark>');
 function gambarTemplate() {
   const grup = (g, l) => `<h2 class="grup">${l}</h2><div class="tpl">${S.tpl.filter(t => t.grup === g).map(t => `<article class="blok"><h3>${esc(t.judul)}</h3>${t.petunjuk ? `<p class="bantu">${esc(t.petunjuk)}</p>` : ''}${t.subjek ? `<p class="isi" style="flex:none"><b>Subjek:</b> ${sorot(t.subjek)}</p>` : ''}<p class="isi">${sorot(t.isi)}</p><div class="kirim"><button class="btn ghost" data-a="tsalin" data-id="${esc(t.id)}">Salin</button><button class="btn ghost" data-a="tedit" data-id="${esc(t.id)}">Ubah</button></div></article>`).join('')}</div>`;
-  $('#isi').innerHTML = `<p class="info">Untuk mengirim, buka tab Kontak lalu klik Hubungi. Bagian <b>[kurung siku]</b> terisi otomatis atau ditanyakan di sana.</p>
-    <form class="blok" id="fs" style="margin-bottom:20px"><h3>Data Dopamilk untuk template</h3><div class="cari" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin:0"><label class="f">WA bisnis<input id="s1" type="tel" value="${esc(S.set.wa_bisnis)}"></label><label class="f">Email<input id="s2" type="email" value="${esc(S.set.email)}"></label><label class="f">Akun Instagram<input id="s3" value="${esc(S.set.instagram)}" placeholder="tanpa @"></label></div><div><button class="btn">Simpan data</button></div></form>
+  $('#isi').innerHTML = `<p class="info">Alurnya: kirim compro, ngobrol, tester, lalu deal. Untuk mengirim, buka tab Kontak lalu klik Hubungi. Bagian <b>[kurung siku]</b> terisi otomatis atau ditanyakan di sana.</p>
+    <form class="blok" id="fs" style="margin-bottom:20px"><h3>Data Dopamilk untuk template</h3><div class="cari" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin:0"><label class="f">WA bisnis<input id="s1" type="tel" value="${esc(S.set.wa_bisnis)}"></label><label class="f">Email<input id="s2" type="email" value="${esc(S.set.email)}"></label><label class="f">Akun Instagram<input id="s3" value="${esc(S.set.instagram)}" placeholder="tanpa @"></label><label class="f">Link compro<input id="s4" type="url" value="${esc(S.set.compro)}" placeholder="https://drive.google.com/..."></label></div><div><button class="btn">Simpan data</button></div></form>
     ${grup('pesan', 'Pesan siap kirim')}${grup('jawaban', 'Menjawab keberatan')}${grup('panduan', 'Panduan telepon dan meeting')}`;
   $('#fs').addEventListener('submit', async e => {
-    e.preventDefault(); const d = [['wa_bisnis', 's1'], ['email', 's2'], ['instagram', 's3']].map(([id, x]) => ({ id, nilai: $('#' + x).value.trim().replace(/^@/, '') }));
+    e.preventDefault(); const d = [['wa_bisnis', 's1'], ['email', 's2'], ['instagram', 's3'], ['compro', 's4']].map(([id, x]) => ({ id, nilai: $('#' + x).value.trim().replace(/^@/, '') }));
     const r = await sb.from('mkt_setelan').upsert(d).select(); if (r.error) return toast('Belum tersimpan: ' + r.error.message, true);
     d.forEach(x => { S.set[x.id] = x.nilai; }); toast('Data tersimpan.');
   });
