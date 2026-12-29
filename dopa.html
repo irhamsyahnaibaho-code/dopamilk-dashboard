@@ -47,6 +47,8 @@
     .menu svg{width:20px; height:20px}
     .menu .reload{margin:0; font-size:12px}
   }
+  @media (max-width:480px){ .menu button,.menu .reload{font-size:10.5px; letter-spacing:-.1px} }
+  @media (max-width:380px){ .menu button,.menu .reload{font-size:9.5px} }
   @media (min-width:700px) and (max-width:1023px){
     .menu button,.menu .reload{flex-direction:row; justify-content:center; gap:8px; font-size:15px}
   }
@@ -62,6 +64,7 @@ const WEB = [
   { id:'kasir',   nama:'Kasir',     url:'../dopamilk-event-pos/index.html', ikon:'<path d="M3 9h18v11H3zM7 9V4h10v5M7 13h2M11 13h2M15 13h2M7 16h10"/>' },
   { id:'admin',   nama:'Admin',     ket:'Stok, belanja, dan keuangan', url:'../dopamilk-event-pos/admin.html', ikon:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>' },
   { id:'pndi',    nama:'PNDI',      ket:'Mitra PNDI', url:'mitra.html', segar:true, ikon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>' },
+  { id:'marketing', nama:'Marketing', ket:'Kontak mitra, follow up, dan template pesan', url:'marketing.html', segar:true, ikon:'<path d="M4 10v4l10 5V5zM14 9a3 3 0 010 6M6 15l1.500 5h3L9 16.500"/>' },
   { id:'loyalty', nama:'Loyalty',   ket:'Loyalty card dan membership', luar:true, url:'https://loyalty-card-program.vercel.app/dasbor', ikon:'<rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M2.500 10h19M6 15h4"/>' },
   { id:'tim',     nama:'Kerja tim', ket:'Tugas, kalender, dan absensi', url:'index.html', segar:true, ikon:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.500v3M15 2.500v3M8 13l3 3 5-6"/>' }
 ];
@@ -100,7 +103,7 @@ function buatPanel(w) {
   w.frame = document.createElement('iframe');
   w.frame.title = w.nama; w.frame.allow = 'camera; clipboard-write; fullscreen';
   if (!w.luar) w.frame.addEventListener('load', () => sambungTautan(w));
-  /* PNDI dan Kerja tim: selalu ambil versi terbaru, bukan simpanan browser. Kasir dan Admin punya pengatur versi sendiri (sw.js). */
+  /* PNDI, Marketing, dan Kerja tim: selalu ambil versi terbaru, bukan simpanan browser. Kasir dan Admin punya pengatur versi sendiri (sw.js). */
   w.frame.src = w.segar ? w.url + '?t=' + Date.now() : w.url;
   w.panel.appendChild(w.frame); isi.appendChild(w.panel);
 }

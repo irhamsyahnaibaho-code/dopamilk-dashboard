@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marketing | Dopa</title>
+<link rel="icon" href="logo-dopamilk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<style>
+  :root{
+    --blue:#0B34BD; --blue-ink:#0A2A99; --blue-wash:#EAF0FF; --blue-line:#CFD9F7;
+    --yellow:#FAB400; --yellow-wash:#FFF4D1; --paper:#F6F8FF; --ink:#101A45; --muted:#5B6592;
+    --ok:#17855B; --ok-wash:#E1F5EC; --warn:#8A5800; --warn-wash:#FFF1CC; --bad:#C0352E; --bad-wash:#FDE7E5;
+    --head:'Fredoka','Raleway',system-ui,sans-serif; --body:'Raleway',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font:500 15px/1.5 var(--body); font-variant-numeric:lining-nums}
+  h1,h2,h3{font-family:var(--head); font-weight:600; margin:0}
+  p{margin:0} button,input,select,textarea{font:inherit; color:inherit}
+  [hidden]{display:none!important}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:2px solid var(--blue); background:var(--blue); color:#fff; font-weight:700; font-size:14px;
+       padding:8px 16px; border-radius:10px; cursor:pointer; text-decoration:none; min-height:40px}
+  .btn:hover{background:var(--blue-ink); border-color:var(--blue-ink)}
+  .btn.ghost{background:#fff; color:var(--blue)} .btn.ghost:hover{background:var(--blue-wash); border-color:var(--blue)}
+  .btn.yellow{background:var(--yellow); border-color:var(--yellow); color:var(--ink)}
+  .btn.danger{background:#fff; color:var(--bad); border-color:#E9B8B5} .btn.danger:hover{background:var(--bad-wash)}
+  .btn:disabled,.btn.mati{opacity:.45; cursor:not-allowed}
+  input,select,textarea{width:100%; border:2px solid var(--blue-line); border-radius:10px; background:#fff; padding:8px 11px; font-weight:600; font-size:15px; min-height:40px}
+  textarea{resize:vertical; line-height:1.5; font-weight:500}
+  label.f{display:block; font-size:13px; font-weight:700; color:var(--muted)} label.f > *{margin-top:3px; color:var(--ink)}
+
+  .top{position:sticky; top:0; z-index:10; background:#fff; border-bottom:3px solid var(--yellow); display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; padding:9px 22px}
+  .top h1{font-size:22px; color:var(--blue); line-height:1.1} .top .judul{margin-right:auto}
+  .top .judul small{color:var(--muted); font-weight:600; font-size:12.5px}
+  .tabs{display:flex; gap:4px; background:var(--blue-wash); padding:4px; border-radius:999px}
+  .tabs button{border:0; background:none; cursor:pointer; padding:7px 18px; border-radius:999px; font-weight:700; font-size:14px; color:var(--blue-ink)}
+  .tabs button[aria-current=page]{background:var(--blue); color:#fff}
+  .aksi{display:flex; gap:8px}
+  .page{max-width:1280px; margin:0 auto; padding:16px 22px 70px}
+  .info{background:var(--yellow-wash); border-left:4px solid var(--yellow); padding:9px 14px; border-radius:0 10px 10px 0; font-weight:600; font-size:14px; margin-bottom:14px}
+
+  .saring{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .saring button{border:2px solid var(--blue-line); background:#fff; border-radius:12px; padding:4px 9px; cursor:pointer; font-weight:700; font-size:12.5px; color:var(--muted); display:flex; align-items:baseline; gap:5px; white-space:nowrap}
+  .saring b{font:600 17px var(--head); color:var(--ink)}
+  .saring button[aria-pressed=true]{border-color:var(--blue); background:var(--blue-wash); color:var(--blue-ink)}
+  .saring .panas b{color:var(--bad)}
+  .cari{display:grid; grid-template-columns:minmax(180px,1fr) 190px 170px; gap:8px; margin-bottom:12px}
+  .target{display:flex; flex-wrap:wrap; gap:4px 22px; font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:12px}
+  .target b{color:var(--ink)}
+
+  .daftar{background:#fff; border:2px solid var(--blue-line); border-radius:16px; overflow:hidden}
+  .brs{display:grid; grid-template-columns:minmax(0,2.1fr) 145px 130px 105px minmax(0,1.4fr) 104px; gap:4px 14px; align-items:center; padding:10px 16px; border-top:1px solid var(--blue-line); cursor:pointer}
+  .brs:first-child{border-top:0} .brs:hover{background:#FAFBFF}
+  .brs.kepala{cursor:default; background:var(--blue-wash); font-size:12.5px; font-weight:800; color:var(--blue-ink); padding:7px 16px}
+  .brs .nm strong{display:block; line-height:1.3; overflow-wrap:anywhere} .brs .nm small{color:var(--muted); font-weight:600; font-size:13px}
+  .brs .cat{font-size:13px; color:var(--muted); font-weight:600; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere}
+  .brs .pic,.brs .fu{font-size:13.5px; font-weight:700} .brs .btn{padding:5px 14px; min-height:36px} .brs .tb{text-align:right}
+  .fu.telat{color:var(--bad)} .fu.kini{color:var(--warn)} .fu.sepi,.pic.sepi{color:var(--muted); font-weight:600}
+  .kosong{padding:34px 18px; text-align:center; font-weight:600; color:var(--muted)}
+  .chip{display:inline-block; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap}
+  .s-belum{background:#EEF1FB; color:var(--muted)} .s-dikontak{background:var(--yellow-wash); color:var(--warn)} .s-merespons{background:var(--blue-wash); color:var(--blue-ink)}
+  .s-tester{background:var(--blue); color:#fff} .s-deal{background:var(--ok-wash); color:var(--ok)} .s-ditolak{background:var(--bad-wash); color:var(--bad)} .s-nanti{background:#fff; color:var(--muted); box-shadow:inset 0 0 0 1.5px var(--blue-line)}
+
+  .tirai{position:fixed; inset:0; z-index:40; background:rgba(16,26,69,.5); display:grid; place-items:center; padding:14px}
+  .kotak{background:#fff; border-radius:18px; width:min(1020px,100%); max-height:calc(100dvh - 28px); display:flex; flex-direction:column; overflow:hidden}
+  .kotak.kecil{width:min(620px,100%)} .kotak:focus{outline:none}
+  .kh{display:flex; gap:12px; align-items:flex-start; padding:13px 18px 11px; border-bottom:1px solid var(--blue-line)}
+  .kh > div{flex:1; min-width:0} .kh h2{font-size:20px; color:var(--blue); line-height:1.25; overflow-wrap:anywhere} .kh p{font-size:13.5px; color:var(--muted); font-weight:600; overflow-wrap:anywhere}
+  .x{flex:none; width:40px; height:40px; border-radius:50%; border:2px solid var(--blue-line); background:#fff; color:var(--blue); font-weight:800; cursor:pointer}
+  .ki{overflow:auto; padding:14px 18px 18px; -webkit-overflow-scrolling:touch}
+  .dua{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:22px}
+  .dua h3,.blok h3{font-size:16.5px; margin-bottom:8px}
+  .isian{display:grid; gap:9px} .baris2{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .kirim{display:flex; flex-wrap:wrap; gap:8px} .kurang{color:var(--bad); font-weight:700; font-size:13.5px}
+  .bantu{font-size:13px; color:var(--muted); font-weight:600}
+  .pilih{display:flex; flex-wrap:wrap; gap:7px}
+  .pilih label{cursor:pointer} .pilih input{position:absolute; opacity:0; width:1px; min-height:0; height:1px; padding:0}
+  .pilih span{display:block; border:2px solid var(--blue-line); border-radius:10px; padding:6px 12px; font-weight:700; font-size:13.5px}
+  .pilih input:checked + span{background:var(--blue); border-color:var(--blue); color:#fff} .pilih input:focus-visible + span{outline:3px solid var(--blue); outline-offset:2px}
+  .rw{border-top:1px solid var(--blue-line); padding:8px 0; font-size:13.5px} .rw b{font-weight:800} .rw small{color:var(--muted); font-weight:600} .rw p{overflow-wrap:anywhere; white-space:pre-line}
+  .kaki{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .pesan-err{background:var(--bad-wash); color:var(--bad); border-radius:10px; padding:9px 12px; font-weight:700; font-size:14px}
+
+  .tpl{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr)); gap:12px; margin-bottom:22px}
+  .blok{background:#fff; border:2px solid var(--blue-line); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+  .blok h3{margin:0; line-height:1.3} .blok .isi{white-space:pre-line; font-size:14px; overflow-wrap:anywhere; flex:1} .blok mark{background:var(--yellow-wash); color:var(--warn); border-radius:4px; padding:0 3px; font-weight:700}
+  .grup{font-size:19px; color:var(--blue); margin:0 0 10px}
+
+  .tengah{min-height:100vh; display:grid; place-items:center; padding:22px}
+  .login{width:100%; max-width:400px; background:#fff; border:2px solid var(--blue-line); border-top:6px solid var(--yellow); border-radius:20px; padding:26px; text-align:center; display:grid; gap:12px}
+  .login img{width:120px; margin:0 auto} .login h1{color:var(--blue); font-size:23px} .login label{text-align:left}
+  .toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:80; max-width:min(92vw,460px); background:var(--ink); color:#fff; padding:11px 18px; border-radius:12px; font-weight:700; font-size:14px}
+  .toast.error{background:var(--bad)}
+
+  @media (max-width:980px){
+    .brs{grid-template-columns:minmax(0,1fr) auto auto; gap:5px 12px} .brs.kepala{display:none}
+    .brs .nm{grid-column:1} .brs .st{grid-column:2} .brs .tb{grid-column:3; grid-row:1}
+    .brs .fu{grid-column:1; grid-row:2} .brs .pic{grid-column:2/4; grid-row:2; text-align:right} .brs .cat{grid-column:1/-1} .brs .cat:empty{display:none}
+  }
+  @media (max-width:760px){
+    .top{padding:9px 14px} .tabs{order:3; width:100%} .tabs button{flex:1}
+    .page{padding:12px 14px 70px}
+    .saring{flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 12px; padding:0 14px 4px}
+    .saring button{padding:7px 12px; font-size:13.5px}
+    .cari{grid-template-columns:1fr 1fr} .cari input{grid-column:1/-1}
+    .dua{grid-template-columns:1fr}
+    .tirai{padding:0; place-items:end stretch} .kotak,.kotak.kecil{width:100%; max-height:96dvh; border-radius:18px 18px 0 0}
+    .ki{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+    input,select,textarea{font-size:16px}
+  }
+  @media (max-width:520px){
+    .brs{grid-template-columns:minmax(0,1fr) auto} .brs .st{grid-column:1; grid-row:2} .brs .tb{grid-column:2; grid-row:1}
+    .brs .fu{grid-column:2; grid-row:2; text-align:right} .brs .pic{grid-column:1/-1; grid-row:3; text-align:left}
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="tengah"><p>Memuat...</p></div></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+'use strict';
+/* Marketing: tracker mitra Dopa Corner. Kontak dan template ada di database (tabel mkt_*), bukan di file ini. */
+const sb = supabase.createClient('https://yrueytrwccntexeodjin.supabase.co', 'sb_publishable_KpMduxEIEpJfG3pxqbUzuQ_XZub2pps');
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const JALUR = { katering: 'Katering', wo: 'Wedding organizer', gedung: 'Gedung', pameran: 'Pameran', hotel: 'Hotel' };
+const STATUS = { belum: 'Belum dikontak', dikontak: 'Menunggu balasan', merespons: 'Sudah merespons', tester: 'Tester / meeting', deal: 'Deal', ditolak: 'Menolak', nanti: 'Hubungi nanti' };
+const AKSI = { kontak: 'Sudah kami hubungi', merespons: 'Dia merespons', tester: 'Tester / meeting', deal: 'Deal', ditolak: 'Menolak', nanti: 'Hubungi nanti', catatan: 'Catatan saja' };
+const CARA = { wa: 'WhatsApp', telepon: 'Telepon', dm: 'DM Instagram', email: 'Email', ketemu: 'Ketemu langsung' };
+const AKTIF = ['dikontak', 'merespons', 'tester'];
+const TARGET = { dikontak: 30, tester: 10, deal: 2 };          // dari playbook, sampai minggu ke-6 dan ke-10
+const MULAI_KONTAK = '2027-01-11';                              // playbook: minggu 1 dan 2 untuk persiapan
+
+const S = { me: null, ceo: false, profil: [], kontak: [], tpl: [], set: {}, tab: 'kontak', f: 'semua', q: '', jalur: '', pic: '', buka: null };
+
+/* ---------- tanggal (selalu tanggal lokal, bukan UTC) ---------- */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const kini = () => ymd(new Date());
+const plus = (n, dari) => { const d = dari ? new Date(dari + 'T12:00:00') : new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const selisih = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5);
+const tgl = s => { const d = new Date(s + 'T12:00:00'), o = { day: 'numeric', month: 'short' }; if (s.slice(0, 4) !== kini().slice(0, 4)) o.year = 'numeric'; return d.toLocaleDateString('id-ID', o); };
+
+function toast(m, err) {
+  $('#toast').innerHTML = `<div class="toast ${err ? 'error' : ''}">${esc(m)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { $('#toast').innerHTML = ''; }, err ? 6000 : 3000);
+}
+const namaPic = id => { const p = S.profil.find(x => x.id === id); return p ? p.full_name : ''; };
+const perluFU = k => (AKTIF.includes(k.status) && (!k.follow_up || k.follow_up <= kini())) || (k.status === 'nanti' && !!k.follow_up && k.follow_up <= kini());
+
+/* ---------- masuk ---------- */
+function layarLogin(err) {
+  tutup();
+  $('#app').innerHTML = `<div class="tengah"><form class="login" id="login"><img src="logo-dopamilk.png" alt="Dopamilk"><h1>Marketing Dopa</h1>
+    <p class="bantu">Masuk pakai akun Dashboard Tim Dopa.</p>${err ? `<p class="pesan-err" role="alert">${esc(err)}</p>` : ''}
+    <label class="f">Email<input type="email" id="em" autocomplete="username" required></label>
+    <label class="f">Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="btn">Masuk</button><p class="bantu">Lupa password? Hubungi Tim IT.</p></form></div>`;
+  $('#login').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('#login .btn'); b.disabled = true; b.textContent = 'Memeriksa...';
+    const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+    if (error) layarLogin(/invalid/i.test(error.message) ? 'Email atau password salah.' : 'Gagal masuk: ' + error.message); else masuk();
+  });
+}
+const layarPesan = (j, p) => { $('#app').innerHTML = `<div class="tengah"><div class="login"><img src="logo-dopamilk.png" alt="Dopamilk"><h1>${esc(j)}</h1><p>${esc(p)}</p><button class="btn ghost" data-a="ulang">Coba lagi</button></div></div>`; };
+
+let saluran = null;
+async function masuk() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return layarLogin();
+  const [adm, prof] = await Promise.all([sb.rpc('is_admin_dopa'), sb.from('profiles').select('*').order('sort_order')]);
+  if (adm.error || prof.error) return layarPesan('Belum bisa memuat', 'Periksa koneksi internet, lalu coba lagi.');
+  if (adm.data !== true) return layarPesan('Khusus tim marketing', 'Akun ini belum punya akses ke halaman Marketing. Hubungi Tim IT.');
+  S.me = prof.data.find(p => p.id === data.session.user.id) || { id: data.session.user.id, full_name: '' };
+  S.ceo = !!S.me.is_ceo; S.profil = prof.data.filter(p => p.show_in_team !== false);
+  const e = await muat();
+  if (e) return layarPesan('Tabel marketing belum siap', 'Jalankan dulu file "supabase upgrade 10 marketing.sql" di Supabase project Dashboard Tim Dopa. (' + e + ')');
+  kerangka();
+  if (saluran) sb.removeChannel(saluran);
+  let t; saluran = sb.channel('mkt').on('postgres_changes', { event: '*', schema: 'public', table: 'mkt_kontak' }, () => {
+    clearTimeout(t); t = setTimeout(async () => { if (!await muatKontak()) segarkan(); }, 400);
+  }).subscribe();
+}
+async function muatKontak() {
+  const r = await sb.from('mkt_kontak').select('*').order('urut').order('created_at');
+  if (r.error) return r.error.message; S.kontak = r.data; return '';
+}
+async function muat() {
+  const [e, t, s] = await Promise.all([muatKontak(), sb.from('mkt_template').select('*').order('urut'), sb.from('mkt_setelan').select('*')]);
+  if (e || t.error || s.error) return e || (t.error || s.error).message;
+  S.tpl = t.data; S.set = Object.fromEntries(s.data.map(x => [x.id, x.nilai || ''])); return '';
+}
+
+/* ---------- kerangka ---------- */
+function kerangka() {
+  const luar = window.self === window.top;
+  $('#app').innerHTML = `<header class="top"><div class="judul"><h1>Marketing</h1><small>Mitra Dopa Corner</small></div>
+    <nav class="tabs" aria-label="Bagian"><button data-a="tab" data-v="kontak">Kontak</button><button data-a="tab" data-v="template">Template</button></nav>
+    <div class="aksi"><button class="btn" data-a="tambah">Tambah kontak</button>${luar ? '<a class="btn yellow" href="dopa.html#marketing">Satu layar</a>' : ''}<button class="btn ghost" data-a="keluar">Keluar</button></div></header>
+    <main class="page" id="isi"></main>`;
+  gambar();
+}
+function gambar() {
+  $$('.tabs button').forEach(b => b.dataset.v === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (S.tab === 'template') return gambarTemplate();
+  $('#isi').innerHTML = `${kini() < MULAI_KONTAK ? `<p class="info">Menurut playbook, sampai 10 Januari waktunya menyiapkan paket, HPP, one-pager, dan kit tester. Kontak pertama dimulai 11 Januari.</p>` : ''}
+    <div class="saring" id="saring" role="group" aria-label="Saring status"></div>
+    <div class="cari"><input type="search" id="q" placeholder="Cari nama, alamat, atau nomor" aria-label="Cari kontak" value="${esc(S.q)}">
+      <select id="fj" aria-label="Jalur"><option value="">Semua jalur</option>${opsi(JALUR, S.jalur)}</select>
+      <select id="fp" aria-label="PIC"><option value="">Semua PIC</option><option value="-" ${S.pic === '-' ? 'selected' : ''}>Belum ada PIC</option>${opsiPic(S.pic)}</select></div>
+    <div class="target" id="target"></div><div class="daftar" id="daftar"></div>`;
+  $('#q').addEventListener('input', e => { S.q = e.target.value; segarkan(); });
+  $('#fj').addEventListener('change', e => { S.jalur = e.target.value; segarkan(); });
+  $('#fp').addEventListener('change', e => { S.pic = e.target.value; segarkan(); });
+  segarkan();
+}
+const opsi = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+const opsiPic = v => S.profil.map(p => `<option value="${p.id}" ${p.id === v ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('');
+
+function labelFU(k) {
+  if (!AKTIF.includes(k.status) && k.status !== 'nanti') return ['', ''];
+  if (!k.follow_up) return AKTIF.includes(k.status) ? ['Belum dijadwalkan', 'telat'] : ['Belum dijadwalkan', 'sepi'];
+  const n = selisih(k.follow_up, kini());
+  return n < 0 ? [`Lewat ${-n} hari`, 'telat'] : n === 0 ? ['Hari ini', 'kini'] : [n === 1 ? 'Besok' : tgl(k.follow_up), ''];
+}
+/* urutan: perlu follow up, belum dikontak (urut playbook), menunggu, nanti, deal, menolak */
+function peringkat(k) { return perluFU(k) ? 0 : k.status === 'belum' ? 1 : AKTIF.includes(k.status) ? 2 : { nanti: 3, deal: 4, ditolak: 5 }[k.status]; }
+
+function segarkan() {
+  if (S.tab !== 'kontak' || !$('#daftar')) return;
+  const q = S.q.trim().toLowerCase(), qa = q.replace(/\D/g, '');
+  const dasar = S.kontak.filter(k => (!S.jalur || k.jalur === S.jalur) && (!S.pic || (S.pic === '-' ? !k.pic_id : k.pic_id === S.pic)) &&
+    (!q || [k.nama, k.alamat, k.narahubung, k.instagram, k.info].join(' ').toLowerCase().includes(q) || (qa.length > 3 && ((k.telepon || '') + ' ' + (k.wa || '')).replace(/[^\d ]/g, '').includes(qa))));
+  const n = f => dasar.filter(k => f === 'semua' || (f === 'fu' ? perluFU(k) : k.status === f)).length;
+  $('#saring').innerHTML = [['semua', 'Semua'], ['fu', 'Perlu follow up'], ...Object.entries(STATUS)].map(([v, l]) =>
+    `<button data-a="saring" data-v="${v}" aria-pressed="${S.f === v}" class="${v === 'fu' && n(v) ? 'panas' : ''}"><b>${n(v)}</b>${l}</button>`).join('');
+  const all = S.kontak;
+  $('#target').innerHTML = `<span>Target playbook:</span><span><b>${all.filter(k => k.kontak_pertama).length} dari ${TARGET.dikontak}</b> dikontak</span><span><b>${all.filter(k => k.tester_tgl).length} dari ${TARGET.tester}</b> tester atau meeting (keduanya sampai 7 Feb)</span><span><b>${all.filter(k => k.status === 'deal').length} dari ${TARGET.deal}</b> mitra sepakat (sampai 7 Mar)</span>`;
+  const list = dasar.filter(k => S.f === 'semua' || (S.f === 'fu' ? perluFU(k) : k.status === S.f))
+    .sort((a, b) => peringkat(a) - peringkat(b) || (a.status === 'belum' ? 0 : (a.follow_up || '').localeCompare(b.follow_up || '')) || a.urut - b.urut);
+  $('#daftar').innerHTML = list.length ? `<div class="brs kepala"><span>Mitra</span><span>Status</span><span>Follow up</span><span>PIC</span><span>Catatan terakhir</span><span></span></div>` + list.map(k => {
+    const [t, c] = labelFU(k);
+    return `<div class="brs" data-a="buka" data-id="${k.id}"><div class="nm"><strong>${esc(k.nama)}</strong><small>${JALUR[k.jalur]} · ${esc(k.telepon || (k.instagram ? '@' + k.instagram : k.email || 'kontak belum ada'))}</small></div>
+      <div class="st"><span class="chip s-${k.status}">${STATUS[k.status]}</span></div><div class="fu ${c}">${t}</div>
+      <div class="pic ${k.pic_id ? '' : 'sepi'}">${esc(namaPic(k.pic_id) || 'Belum ada PIC')}</div><div class="cat">${esc(k.catatan_terakhir || '')}</div>
+      <div class="tb"><button class="btn ${perluFU(k) || k.status === 'belum' ? '' : 'ghost'}" data-a="buka" data-id="${k.id}" aria-label="${k.status === 'belum' ? 'Hubungi' : 'Buka'} ${esc(k.nama)}">${k.status === 'belum' ? 'Hubungi' : 'Buka'}</button></div></div>`;
+  }).join('') : `<p class="kosong">${S.f === 'fu' ? 'Tidak ada yang perlu di-follow up hari ini.' : 'Tidak ada kontak yang cocok dengan saringan ini.'}</p>`;
+}
+
+/* ---------- pesan ---------- */
+const waktu = () => { const j = new Date().getHours(); return j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam'; };
+function pengirim() {
+  let v = ''; try { v = localStorage.getItem('mkt.pengirim.' + S.me.id) || ''; } catch (e) {}
+  if (v) return v;
+  const n = (S.me.full_name || '').trim().split(/\s+/)[0] || '';
+  return n.toLowerCase() === 'naib' ? 'Irham' : n;           // di playbook, Pak CEO memperkenalkan diri sebagai Irham
+}
+function templateAwal(k) {
+  const mitra = k.jalur === 'katering' || k.jalur === 'wo';
+  if (k.status === 'tester') return 'setelah-tester';
+  if (k.status === 'ditolak') return 'tutup-sopan';
+  if (k.status === 'dikontak' || k.status === 'nanti') return mitra ? 'follow-up' : 'follow-up-venue';
+  if (k.status === 'belum') return k.jalur === 'wo' && !k.wa && k.instagram ? 'dm-ig' : { katering: 'katering-wo', wo: 'katering-wo', gedung: 'gedung', hotel: 'hotel', pameran: 'pameran' }[k.jalur];
+  return '';
+}
+/* isi [kurung siku] yang sudah diketahui; sisanya dikembalikan supaya diminta ke pengguna */
+function rangkai(teks, k, nama, isi) {
+  const tahu = { 'Pengirim': isi.Pengirim, 'pagi/siang': waktu(), 'Nama Gedung': k.nama, 'Nama Hotel': k.nama, 'Nama Mitra': k.nama,
+    'dapur / kantor': k.jalur === 'katering' ? 'dapur' : 'kantor', 'WA bisnis': S.set.wa_bisnis, 'email': S.set.email, 'akun Dopamilk': (S.set.instagram || '').replace(/^@/, '') };
+  return (teks || '').replace(/ ?\[Nama\]/g, nama ? ' ' + nama.replace(/\$/g, '') : '').replace(/\[([^\]\n]+)\]/g, (m, x) => (isi[x] || '').trim() || (tahu[x] || '').trim() || m);
+}
+const sisa = t => [...new Set([...(t || '').matchAll(/\[([^\]\n]+)\]/g)].map(m => m[1]))];
+
+/* ---------- jendela kontak ---------- */
+function tutup() { $('#modal').innerHTML = ''; S.buka = null; document.body.style.overflow = ''; }
+function jendela(html, kecil) {
+  $('#toast').innerHTML = '';
+  $('#modal').innerHTML = `<div class="tirai"><div class="kotak ${kecil ? 'kecil' : ''}" role="dialog" aria-modal="true" aria-labelledby="mj" tabindex="-1">${html}</div></div>`;
+  document.body.style.overflow = 'hidden'; $('.kotak').focus({ preventScroll: true });
+}
+const kepala = (j, p) => `<div class="kh"><div><h2 id="mj">${esc(j)}</h2>${p || ''}</div><button class="x" data-a="tutup" aria-label="Tutup">✕</button></div>`;
+
+function bukaKontak(id) {
+  const k = S.kontak.find(x => x.id === id); if (!k) return;
+  S.buka = { id, base: '', subj: '', isi: { Pengirim: pengirim() } };
+  const tlp = [k.telepon && 'Telp ' + k.telepon, k.wa && 'WA +' + k.wa, k.email, k.instagram && '@' + k.instagram].filter(Boolean).join(' · ');
+  const baru = k.kontak_terakhir && selisih(kini(), k.kontak_terakhir) < 3 && k.status === 'dikontak';
+  const grup = (g, l) => { const a = S.tpl.filter(t => t.grup === g); return a.length ? `<optgroup label="${l}">${a.map(t => `<option value="${esc(t.id)}">${esc(t.judul)}</option>`).join('')}</optgroup>` : ''; };
+  jendela(kepala(k.nama, `<p><span class="chip s-${k.status}">${STATUS[k.status]}</span> ${JALUR[k.jalur]}${k.jumlah_kontak ? ` · sudah ${k.jumlah_kontak} kali dihubungi` : ''}</p><p>${esc(tlp || 'Kontak belum ada, cari dulu lalu isi lewat Edit data.')}</p>${k.alamat || k.info ? `<p>${esc([k.alamat, k.info].filter(Boolean).join('. '))}</p>` : ''}`) +
+  `<div class="ki"><div class="dua"><section class="isian"><h3 style="margin:0">1. Hubungi</h3>
+    ${baru ? `<p class="info" style="margin:0">Baru dihubungi ${k.kontak_terakhir === kini() ? 'hari ini' : tgl(k.kontak_terakhir)}. Tunggu sampai jadwal follow up, jangan menekan.</p>` : ''}
+    ${k.jalur === 'hotel' && k.status === 'belum' ? `<p class="info" style="margin:0">Hotel dibuka paling akhir, setelah ada 2 sampai 3 event sebagai portofolio.</p>` : ''}
+    <label class="f">Template pesan<select id="tp"><option value="">Tulis sendiri</option>${grup('pesan', 'Pesan')}${grup('jawaban', 'Jawab keberatan')}</select></label><p class="bantu" id="tpb"></p>
+    <div class="baris2"><label class="f">Nama orangnya<input id="nh" value="${esc(k.narahubung || '')}" placeholder="Kosongkan kalau belum tahu"></label><label class="f">Nama pengirim<input id="pg" value="${esc(S.buka.isi.Pengirim)}"></label></div>
+    <div class="baris2" id="isian"></div>
+    <label class="f" id="wsj" hidden>Subjek email<input id="sj"></label>
+    <label class="f">Isi pesan<textarea id="ps" rows="8"></textarea></label><p class="kurang" id="krg" role="status"></p>
+    <div class="kirim">${k.wa ? '<button class="btn" data-a="kirim" data-v="wa">Buka WhatsApp</button>' : ''}${k.email ? '<button class="btn" data-a="kirim" data-v="email">Buka email</button>' : ''}${k.instagram ? '<button class="btn ghost" data-a="kirim" data-v="dm">Salin, buka Instagram</button>' : ''}${k.telepon ? '<button class="btn ghost" data-a="kirim" data-v="telepon">Telepon</button>' : ''}${/^https:\/\//.test(k.web || '') ? '<button class="btn ghost" data-a="kirim" data-v="web">Buka website</button>' : ''}<button class="btn ghost" data-a="kirim" data-v="salin">Salin pesan</button></div></section>
+  <section><h3>2. Catat perkembangannya</h3><form class="isian" id="cat"><div class="pilih" role="radiogroup" aria-label="Perkembangan">${Object.entries(AKSI).map(([v, l]) => `<label><input type="radio" name="ak" value="${v}"><span>${l}</span></label>`).join('')}</div>
+    <div class="baris2"><label class="f" id="wcr" hidden>Lewat<select id="cr">${opsi(CARA, k.wa ? 'wa' : k.telepon ? 'telepon' : k.email ? 'email' : 'dm')}</select></label><label class="f" id="wfu" hidden>Follow up lagi<input type="date" id="fu"></label></div>
+    <p class="bantu" id="fub"></p><label class="f">Catatan<textarea id="ct" rows="2" placeholder="Contoh: minta dihubungi lagi hari Senin"></textarea></label>
+    <p class="kurang" id="cer" role="alert"></p><button class="btn" id="smp">Simpan perkembangan</button></form>
+    <label class="f" style="margin-top:14px">PIC (penanggung jawab)<select id="pc"><option value="">Belum ada</option>${opsiPic(k.pic_id)}</select></label>
+    <h3 style="margin-top:16px">Riwayat</h3><div id="rw"><p class="bantu">Memuat...</p></div>
+    <div class="kaki"><button class="btn ghost" data-a="edit">Edit data</button>${S.ceo ? '<button class="btn danger" data-a="hapus">Hapus kontak</button>' : ''}</div></section></div></div>`);
+  const ganti = () => {
+    const t = S.tpl.find(x => x.id === $('#tp').value); S.buka.base = t ? t.isi : ''; S.buka.subj = t ? t.subjek || '' : '';
+    $('#tpb').textContent = t ? t.petunjuk || '' : ''; $('#wsj').hidden = !(k.email && S.buka.subj); susun(k, true);
+  };
+  $('#tp').value = templateAwal(k); if ($('#tp').selectedIndex < 0) $('#tp').value = '';
+  $('#tp').addEventListener('change', ganti);
+  $('#nh').addEventListener('input', () => susun(k, true));
+  $('#pg').addEventListener('input', e => { S.buka.isi.Pengirim = e.target.value.trim(); try { localStorage.setItem('mkt.pengirim.' + S.me.id, S.buka.isi.Pengirim); } catch (x) {} susun(k, true); });
+  $('#ps').addEventListener('input', e => { S.buka.base = e.target.value; cekKurang(); }); $('#sj').addEventListener('input', e => { S.buka.subj = e.target.value; cekKurang(); });
+  $('#cat').addEventListener('change', e => { if (e.target.name === 'ak') aksiDipilih(k); });
+  $('#cat').addEventListener('submit', e => { e.preventDefault(); simpanCatat(k); });
+  $('#pc').addEventListener('change', async e => {
+    const v = e.target.value || null, { data, error } = await sb.from('mkt_kontak').update({ pic_id: v }).eq('id', k.id).select();
+    if (error || !data.length) { e.target.value = k.pic_id || ''; return toast('PIC belum tersimpan. ' + (error ? error.message : ''), true); }
+    k.pic_id = v; ganti1(data[0]); toast(v ? 'PIC: ' + namaPic(v) : 'PIC dikosongkan');
+  });
+  ganti(); muatRiwayat(id);
+}
+function ganti1(baru) { const i = S.kontak.findIndex(x => x.id === baru.id); if (i >= 0) S.kontak[i] = baru; segarkan(); }
+
+/* susun ulang pesan. Editan tangan menjadi dasar baru, jadi tidak hilang saat [kurung] yang tersisa diisi. */
+function susun(k, ulangIsian) {
+  const b = S.buka, nama = $('#nh').value.trim();
+  $('#ps').value = rangkai(b.base, k, nama, b.isi); $('#sj').value = rangkai(b.subj, k, nama, b.isi);
+  if (ulangIsian) {
+    const minta = sisa(rangkai(b.base + ' ' + ($('#wsj').hidden ? '' : b.subj), k, nama, { Pengirim: b.isi.Pengirim })).filter(x => x !== 'Pengirim');
+    $('#isian').innerHTML = minta.map(x => `<label class="f">Isi: ${esc(x)}<input data-isi="${esc(x)}" value="${esc(b.isi[x] || '')}"></label>`).join('');
+    $$('[data-isi]').forEach(i => i.addEventListener('input', () => { b.isi[i.dataset.isi] = i.value; susun(k, false); }));
+  }
+  cekKurang();
+}
+function cekKurang() {
+  const p = $('#ps').value, s = sisa(p + ($('#wsj').hidden ? '' : ' ' + $('#sj').value)), kosong = !p.trim();
+  $('#krg').textContent = s.length ? 'Belum bisa dikirim, lengkapi dulu: ' + s.join(', ') : '';
+  $$('[data-a=kirim]').forEach(b => { if (!['telepon', 'web'].includes(b.dataset.v)) b.disabled = s.length > 0 || kosong; });
+}
+async function salin(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+}
+async function kirim(v) {
+  const k = S.kontak.find(x => x.id === S.buka.id), p = $('#ps').value.trim(), buka = u => window.open(u, '_blank', 'noopener');
+  if (v === 'wa') buka('https://wa.me/' + k.wa + '?text=' + encodeURIComponent(p));
+  if (v === 'email') location.href = 'mailto:' + encodeURIComponent(k.email).replace('%40', '@') + '?subject=' + encodeURIComponent($('#wsj').hidden ? 'Dopa Corner dari Dopamilk' : $('#sj').value) + '&body=' + encodeURIComponent(p.replace(/\n/g, '\r\n'));
+  if (v === 'telepon') location.href = 'tel:' + k.telepon.replace(/[^\d+]/g, '');
+  if (v === 'web') buka(k.web);
+  if (v === 'dm' || v === 'salin') { const s = salin(p); if (v === 'dm') buka('https://www.instagram.com/' + encodeURIComponent(k.instagram) + '/'); toast(await s ? 'Pesan disalin, tinggal tempel.' : 'Gagal menyalin. Blok teksnya lalu salin manual.', !await s); }
+  if (v === 'web' || v === 'salin') return;
+  $('input[name=ak][value=kontak]').checked = true; $('#cr').value = v; aksiDipilih(k);
+  $('#fub').textContent = 'Sudah benar-benar terkirim atau tersambung? Klik Simpan perkembangan supaya tercatat.';
+}
+
+/* jadwal follow up mengikuti ritme 10 hari di playbook */
+function saranFU(k, a) {
+  const n = k.jumlah_kontak;
+  if (a === 'kontak') {
+    if (k.status === 'tester' || k.status === 'merespons') return [plus(3), ''];
+    if (n === 0) return [plus(3), 'Hari ke-3: kirim satu pesan tindak lanjut kalau belum dibalas.'];
+    if (n === 1) { const h10 = plus(10, k.kontak_pertama || kini()); return [h10 > plus(1) ? h10 : plus(2), 'Hari ke-10: telepon sekali.']; }
+    return [plus(3), 'Sudah dihubungi beberapa kali. Kalau tetap tidak ada kabar, pilih Hubungi nanti.'];
+  }
+  if (a === 'merespons') return [plus(2), 'Atur jadwal antar tester 12 cup dan one-pager.'];
+  if (a === 'tester') return [plus(2), 'Tanyakan kesannya, lalu tawarkan uji coba di satu acara.'];
+  if (a === 'nanti') return [plus(30), 'Akan muncul lagi di Perlu follow up pada tanggal ini.'];
+  if (a === 'ditolak') return ['', 'Tulis alasannya di catatan, berguna untuk pitch berikutnya.'];
+  if (a === 'deal') return ['', 'Isi tanggal kalau perlu diingatkan. Catat acara dan kesepakatannya.'];
+  return [k.follow_up || '', ''];
+}
+const aksiKini = () => ($('input[name=ak]:checked') || {}).value;
+function aksiDipilih(k) {
+  const a = aksiKini(), [d, b] = saranFU(k, a);
+  $('#wcr').hidden = a !== 'kontak'; $('#wfu').hidden = a === 'ditolak' || a === 'deal'; $('#fu').value = d; $('#fub').textContent = a === 'deal' ? 'Catat acara dan kesepakatannya.' : b; $('#cer').textContent = '';
+}
+async function simpanCatat(k) {
+  const a = aksiKini(), c = $('#ct').value.trim(), fu = $('#wfu').hidden ? '' : $('#fu').value;
+  if (!a) return void ($('#cer').textContent = 'Pilih dulu perkembangannya.');
+  if (a === 'catatan' && !c) return void ($('#cer').textContent = 'Tulis catatannya dulu.');
+  if (['kontak', 'merespons', 'tester'].includes(a) && !fu) return void ($('#cer').textContent = 'Isi tanggal follow up supaya tidak terlupa.');
+  const b = $('#smp'); b.disabled = true;
+  const { data, error } = await sb.rpc('mkt_catat', { p_kontak: k.id, p_aksi: a, p_cara: a === 'kontak' ? $('#cr').value : null, p_catatan: c || null, p_follow_up: fu || null });
+  if (error) { b.disabled = false; $('#cer').textContent = 'Belum tersimpan: ' + error.message; return; }
+  let baru = Array.isArray(data) ? data[0] : data;
+  const nh = $('#nh').value.trim();
+  if (nh !== (k.narahubung || '')) { const r = await sb.from('mkt_kontak').update({ narahubung: nh || null }).eq('id', k.id).select(); if (!r.error && r.data.length) baru = r.data[0]; }
+  ganti1(baru); tutup(); toast('Tersimpan. ' + baru.nama + ': ' + STATUS[baru.status] + (baru.follow_up && baru.status !== 'deal' ? ', follow up ' + tgl(baru.follow_up) : ''));
+}
+async function muatRiwayat(id) {
+  const r = await sb.from('mkt_riwayat').select('*').eq('kontak_id', id).order('created_at', { ascending: false }).limit(50);
+  if (!S.buka || S.buka.id !== id || !$('#rw')) return;
+  $('#rw').innerHTML = r.error ? `<p class="kurang">Riwayat gagal dimuat.</p>` : r.data.map(x => `<div class="rw"><b>${AKSI[x.aksi] || esc(x.aksi)}</b>${x.cara ? ' lewat ' + esc(CARA[x.cara] || x.cara) : ''}<br><small>${new Date(x.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(namaPic(x.oleh) || 'akun lain')}</small>${x.catatan ? `<p>${esc(x.catatan)}</p>` : ''}</div>`).join('') || '<p class="bantu">Belum ada riwayat.</p>';
+}
+
+/* ---------- tambah dan edit data ---------- */
+function rapikanWa(s) { let d = (s || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; }
+function formKontak(k) {
+  const v = k || { jalur: S.jalur || 'katering', status: 'belum' }, i = (id, l, x, p = '', t = 'text') => `<label class="f">${l}<input id="${id}" type="${t}" value="${esc(x || '')}" placeholder="${p}"></label>`;
+  jendela(kepala(k ? 'Edit ' + k.nama : 'Tambah kontak') + `<div class="ki"><form class="isian" id="fk">${i('k1', 'Nama mitra', v.nama)}<div class="baris2"><label class="f">Jalur<select id="k2">${opsi(JALUR, v.jalur)}</select></label>${i('k3', 'Nama orangnya', v.narahubung)}</div>
+    <div class="baris2">${i('k4', 'Telepon', v.telepon, '0274...', 'tel')}${i('k5', 'WhatsApp', v.wa, '08...', 'tel')}</div><div class="baris2">${i('k6', 'Email', v.email, '', 'email')}${i('k7', 'Instagram', v.instagram, 'tanpa @')}</div>
+    ${i('k8', 'Alamat', v.alamat)}<label class="f">Keterangan<textarea id="k9" rows="3">${esc(v.info || '')}</textarea></label>
+    ${k ? `<label class="f">Betulkan status (kalau salah catat)<select id="k0">${opsi(STATUS, v.status)}</select></label>` : ''}<p class="kurang" id="fer" role="alert"></p><button class="btn">Simpan</button></form></div>`, true);
+  $('#fk').addEventListener('submit', async e => {
+    e.preventDefault(); const g = x => $('#' + x).value.trim(), wa = rapikanWa(g('k5')), salah = m => { $('#fer').textContent = m; };
+    if (!g('k1')) return salah('Nama mitra wajib diisi.');
+    if (wa && !/^\d{8,16}$/.test(wa)) return salah('Nomor WhatsApp belum benar.');
+    const sama = S.kontak.find(x => (!k || x.id !== k.id) && (x.nama.toLowerCase() === g('k1').toLowerCase() || (wa && x.wa === wa)));
+    if (sama && !formKontak.yakin) { formKontak.yakin = true; return salah(`Mirip dengan "${sama.nama}" yang sudah ada. Klik Simpan lagi kalau memang berbeda.`); }
+    const d = { nama: g('k1'), jalur: g('k2'), narahubung: g('k3') || null, telepon: g('k4') || null, wa: wa || null, email: g('k6') || null, instagram: g('k7').replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/[/?].*$/, '') || null, alamat: g('k8') || null, info: g('k9') || null };
+    if (k) { d.status = g('k0'); if (d.status !== k.status && !AKTIF.includes(d.status)) d.follow_up = null; if (d.status === 'belum' && k.status !== 'belum') Object.assign(d, { kontak_pertama: null, kontak_terakhir: null, jumlah_kontak: 0, tester_tgl: null }); }
+    const b = $('#fk .btn'); b.disabled = true;
+    const r = k ? await sb.from('mkt_kontak').update(d).eq('id', k.id).select() : await sb.from('mkt_kontak').insert(d).select();
+    if (r.error || !r.data.length) { b.disabled = false; return salah('Belum tersimpan: ' + (r.error ? r.error.message : 'tidak ada izin.')); }
+    if (k) ganti1(r.data[0]); else if (!S.kontak.some(x => x.id === r.data[0].id)) S.kontak.push(r.data[0]);
+    tutup(); segarkan(); toast('Data tersimpan.');
+  });
+  formKontak.yakin = false;
+}
+function tanyaHapus(k) {
+  jendela(kepala('Hapus ' + k.nama + '?') + `<div class="ki"><p>Kontak dan seluruh riwayatnya dihapus permanen dan tidak bisa dikembalikan. Kalau hanya ditolak, lebih baik catat sebagai Menolak.</p><div class="kaki"><button class="btn danger" data-a="hapusya" data-id="${k.id}">Ya, hapus</button><button class="btn ghost" data-a="tutup">Batal</button></div></div>`, true);
+}
+
+/* ---------- template ---------- */
+const sorot = s => esc(s).replace(/\[[^\]\n]+\]/g, '<mark>$&</mark>');
+function gambarTemplate() {
+  const grup = (g, l) => `<h2 class="grup">${l}</h2><div class="tpl">${S.tpl.filter(t => t.grup === g).map(t => `<article class="blok"><h3>${esc(t.judul)}</h3>${t.petunjuk ? `<p class="bantu">${esc(t.petunjuk)}</p>` : ''}${t.subjek ? `<p class="isi" style="flex:none"><b>Subjek:</b> ${sorot(t.subjek)}</p>` : ''}<p class="isi">${sorot(t.isi)}</p><div class="kirim"><button class="btn ghost" data-a="tsalin" data-id="${esc(t.id)}">Salin</button><button class="btn ghost" data-a="tedit" data-id="${esc(t.id)}">Ubah</button></div></article>`).join('')}</div>`;
+  $('#isi').innerHTML = `<p class="info">Untuk mengirim, buka tab Kontak lalu klik Hubungi. Bagian <b>[kurung siku]</b> terisi otomatis atau ditanyakan di sana.</p>
+    <form class="blok" id="fs" style="margin-bottom:20px"><h3>Data Dopamilk untuk template</h3><div class="cari" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin:0"><label class="f">WA bisnis<input id="s1" type="tel" value="${esc(S.set.wa_bisnis)}"></label><label class="f">Email<input id="s2" type="email" value="${esc(S.set.email)}"></label><label class="f">Akun Instagram<input id="s3" value="${esc(S.set.instagram)}" placeholder="tanpa @"></label></div><div><button class="btn">Simpan data</button></div></form>
+    ${grup('pesan', 'Pesan siap kirim')}${grup('jawaban', 'Menjawab keberatan')}${grup('panduan', 'Panduan telepon dan meeting')}`;
+  $('#fs').addEventListener('submit', async e => {
+    e.preventDefault(); const d = [['wa_bisnis', 's1'], ['email', 's2'], ['instagram', 's3']].map(([id, x]) => ({ id, nilai: $('#' + x).value.trim().replace(/^@/, '') }));
+    const r = await sb.from('mkt_setelan').upsert(d).select(); if (r.error) return toast('Belum tersimpan: ' + r.error.message, true);
+    d.forEach(x => { S.set[x.id] = x.nilai; }); toast('Data tersimpan.');
+  });
+}
+function editTemplate(t) {
+  jendela(kepala('Ubah template') + `<div class="ki"><form class="isian" id="ft"><label class="f">Judul<input id="t1" value="${esc(t.judul)}"></label>${t.subjek ? `<label class="f">Subjek email<input id="t2" value="${esc(t.subjek)}"></label>` : ''}<label class="f">Isi<textarea id="t3" rows="10">${esc(t.isi)}</textarea></label><p class="bantu">Perubahan berlaku untuk semua tim. Bagian [Nama], [Pengirim], dan [Nama Mitra] terisi otomatis.</p><p class="kurang" id="ter" role="alert"></p><button class="btn">Simpan</button></form></div>`, true);
+  $('#ft').addEventListener('submit', async e => {
+    e.preventDefault(); const d = { judul: $('#t1').value.trim(), isi: $('#t3').value.trim() }; if ($('#t2')) d.subjek = $('#t2').value.trim() || null;
+    if (!d.judul || !d.isi) return void ($('#ter').textContent = 'Judul dan isi wajib diisi.');
+    const r = await sb.from('mkt_template').update(d).eq('id', t.id).select();
+    if (r.error || !r.data.length) return void ($('#ter').textContent = 'Belum tersimpan: ' + (r.error ? r.error.message : 'tidak ada izin.'));
+    Object.assign(t, r.data[0]); tutup(); gambar(); toast('Template tersimpan.');
+  });
+}
+
+/* ---------- klik ---------- */
+const AK = {
+  tab: e => { S.tab = e.dataset.v; gambar(); window.scrollTo(0, 0); }, saring: e => { S.f = e.dataset.v; const x = $('#saring').scrollLeft; segarkan(); $('#saring').scrollLeft = x; },
+  buka: e => bukaKontak(e.dataset.id), tutup, tambah: () => formKontak(), edit: () => formKontak(S.kontak.find(k => k.id === S.buka.id)), kirim: e => kirim(e.dataset.v),
+  hapus: () => tanyaHapus(S.kontak.find(k => k.id === S.buka.id)), ulang: () => masuk(), keluar: () => sb.auth.signOut(),
+  hapusya: async e => { const { data, error } = await sb.from('mkt_kontak').delete().eq('id', e.dataset.id).select(); if (error || !data.length) return toast('Belum terhapus. ' + (error ? error.message : 'Tidak ada izin.'), true); S.kontak = S.kontak.filter(k => k.id !== e.dataset.id); tutup(); segarkan(); toast('Kontak dihapus.'); },
+  tsalin: async e => { const ok = await salin(S.tpl.find(t => t.id === e.dataset.id).isi); toast(ok ? 'Template disalin.' : 'Gagal menyalin.', !ok); }, tedit: e => editTemplate(S.tpl.find(t => t.id === e.dataset.id))
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) AK[b.dataset.a](b); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.tirai') && !(($('#ct') || {}).value || '').trim()) tutup(); });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && S.me && !$('.tirai') && !await muatKontak()) segarkan(); });
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { S.me = null; layarLogin(); } });
+masuk();
+</script>
+</body>
+</html>
