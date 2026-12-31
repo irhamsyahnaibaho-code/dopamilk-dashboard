@@ -13,7 +13,7 @@ try { if (self !== parent && /program\.html$/.test(parent.location.pathname)) do
 <style>
   @font-face{font-family:Figtree; src:url(font/figtree.woff2) format("woff2"); font-weight:400 650; font-display:swap}
 :root{
-  --navy:#141B3C; --navy-2:#0A2A99; --orange:#FAB400; --orange-dk:#8A5800; --blue:#0B34BD; --blue-wash:#EAF0FF;
+  --navy:#141B3C; --navy-2:#0A2A99; --orange:#FFB300; --orange-dk:#8A5800; --blue:#0F35BD; --blue-wash:#EAF0FF;
   --cream:#F5F7FB; --card:#FFFFFF; --line:#E1E5EF; --line-2:#C9D1E4; --ink:#141B3C; --ink-soft:#5A6380;
   --ok:#17855B; --ok-bg:#E1F5EC; --warn:#7A4D00; --warn-bg:#FFF1CC; --bad:#C0352E; --bad-bg:#FDE7E5;
   --radius:12px; --shadow:none;
@@ -523,7 +523,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const STATUS = ['Belum dihubungi','Sudah dihubungi','Tertarik','Menolak'];
 const ST_CLASS = {'Belum dihubungi':'s-belum','Sudah dihubungi':'s-sudah','Tertarik':'s-tertarik','Menolak':'s-menolak'};
-const ST_COLOR = {'Belum dihubungi':'#D3D9E8','Sudah dihubungi':'#FAB400','Tertarik':'#17855B','Menolak':'#C0352E'};
+const ST_COLOR = {'Belum dihubungi':'#D3D9E8','Sudah dihubungi':'#FFB300','Tertarik':'#17855B','Menolak':'#C0352E'};
 const fmtN = (n) => new Intl.NumberFormat('id-ID').format(n);
 
 const HARGA_TIM = 6000;   /* harga privilege Tim Dopa (HPP) per cup, semua menu */
@@ -1621,7 +1621,7 @@ function buatPdfPenjualan(){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   if (typeof doc.autoTable !== 'function') throw new Error('Pustaka tabel PDF (autotable) belum termuat. Muat ulang halaman dengan Ctrl+F5.');
-  const navy = [23,39,94], orange = [245,165,36];
+  const navy = [15,53,189], orange = [255,179,0];
 
   doc.setFillColor(...navy); doc.rect(0,0,210,24,'F');
   doc.setTextColor(255,255,255); doc.setFontSize(15); doc.setFont(undefined,'bold');
