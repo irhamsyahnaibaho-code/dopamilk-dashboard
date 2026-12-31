@@ -10,66 +10,82 @@
 <title>Dopa | Semua dalam satu layar</title>
 <link rel="icon" href="logo-dopamilk.png">
 <link rel="apple-touch-icon" href="logo-dopamilk.png">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Raleway:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--blue:#0B34BD; --blue-ink:#0A2A99; --blue-wash:#EAF0FF; --blue-line:#CFD9F7; --yellow:#FAB400; --ink:#101A45; --muted:#5B6592}
+  @font-face{font-family:Figtree; src:url(font/figtree.woff2) format("woff2"); font-weight:400 650; font-display:swap}
+  :root{--kobalt:#0B34BD; --kobalt-tua:#0A2DA5; --kuning:#FAB400; --tinta:#141B3C; --abu:#5A6380; --garis:#E1E5EF; --dasar:#F5F7FB}
   *{box-sizing:border-box}
   html,body{height:100%; margin:0}
-  body{display:flex; height:100dvh; overflow:hidden; background:#F6F8FF; color:var(--ink); font-family:'Raleway',system-ui,sans-serif;
-       padding-bottom:env(safe-area-inset-bottom)}
-  .menu{flex:none; width:96px; background:var(--blue); display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:12px 8px; overflow-y:auto}
-  .menu img{width:56px; height:56px; object-fit:contain; background:#fff; border-radius:14px; padding:4px; margin:0 auto 8px}
-  .menu button{border:0; border-radius:12px; background:transparent; color:#fff; font:600 14px 'Fredoka',system-ui,sans-serif; cursor:pointer;
-       display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 4px; min-height:44px}
-  .menu button:hover{background:rgba(255,255,255,.14)}
-  .menu button[aria-current="page"]{background:var(--yellow); color:var(--ink)}
-  .menu button:focus-visible,.bar a:focus-visible{outline:3px solid #fff; outline-offset:-3px}
-  .menu svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none}
-  .menu .reload{margin-top:auto; font-size:12.5px}
-  @media (min-width:1024px) and (max-height:620px){
-    .menu{padding:8px; gap:3px}
-    .menu img{width:42px; height:42px; margin-bottom:3px}
-    .menu button{padding:7px 4px; gap:3px}
-  }
+  body{display:flex; height:100dvh; overflow:hidden; background:var(--dasar); color:var(--tinta); font:500 14px/1.35 Figtree,system-ui,sans-serif}
+  button{font:inherit; color:inherit}
+
+  /* Menu samping: bercak sapi dari gelas Dopa. Satu-satunya hiasan di seluruh sistem. */
+  .menu{flex:none; width:188px; position:relative; z-index:2; display:flex; flex-direction:column; padding:14px 10px 10px; color:#fff; overflow-y:auto; scrollbar-width:none;
+    background:var(--kobalt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='188' height='420' fill='%230A2A9E'%3E%3Cpath d='M188 18c-26-6-52 8-54 34-2 24 20 30 24 50 3 16 14 26 30 24z'/%3E%3Cpath d='M0 150c24-10 50 0 56 24 6 22-10 34-8 54 2 22-20 36-48 28z'/%3E%3Cpath d='M188 250c-34-4-70 10-76 42-5 28 16 40 14 66-2 24 26 44 62 34z'/%3E%3Cpath d='M20 352c20-12 48-4 52 18 4 24-16 34-20 50h-52v-40c4-12 10-22 20-28z'/%3E%3C/svg%3E") no-repeat left bottom}
+  .menu::-webkit-scrollbar{display:none}
+  .merek{display:flex; align-items:center; gap:10px; padding:0 6px 12px; font-size:17px; font-weight:650; letter-spacing:-.01em}
+  .merek img{width:36px; height:36px; object-fit:contain; background:#fff; border-radius:9px; padding:3px}
+  .kel{font-size:12px; color:#BFCBF5; padding:10px 10px 4px}
+  .menu button{position:relative; border:0; background:transparent; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:36px; padding:0 10px; text-align:left; color:#E6EBFD; white-space:nowrap}
+  .menu button:hover{background:rgba(255,255,255,.12); color:#fff}
+  .menu button[aria-current="page"]{background:#fff; color:var(--kobalt); font-weight:650}
+  .menu button:focus-visible{outline:2px solid var(--kuning); outline-offset:-2px}
+  .menu svg,.lembar svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none}
+  .menu .reload{margin-top:auto}
+  .menu .lain{display:none}
+
   .isi{flex:1; min-width:0; min-height:0; position:relative}
-  .panel{position:absolute; inset:0; display:flex; flex-direction:column; background:#fff}
+  .panel{position:absolute; inset:0; display:flex; flex-direction:column; background:var(--dasar)}
   .panel[hidden]{display:none}
   .panel iframe{flex:1; width:100%; min-height:0; border:0; display:block}
-  .bar{flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; padding:8px 14px; background:var(--blue-wash);
-       border-bottom:1px solid var(--blue-line); font-size:13.5px; font-weight:600}
-  .bar a{background:var(--blue); color:#fff; text-decoration:none; font-weight:700; border-radius:10px; padding:9px 14px}
-  /* HP dan tablet: menu di atas. Laptop: menu di samping, supaya tinggi layar tidak terpakai menu. */
+  .bar{flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; min-height:44px; padding:5px 20px; background:#fff; border-bottom:1px solid var(--garis); color:var(--abu)}
+  .bar a{color:var(--kobalt); font-weight:650; text-underline-offset:3px; padding:6px 0}
+  .bar a:focus-visible,.lembar button:focus-visible{outline:2px solid var(--kobalt); outline-offset:2px; border-radius:4px}
+
+  /* laptop sempit: ikon dengan nama di bawahnya */
+  @media (min-width:1024px) and (max-width:1239px){
+    .menu{width:88px; padding:10px 6px}
+    .merek{justify-content:center; padding:0 0 8px} .merek span,.kel{display:none}
+    .menu button{flex-direction:column; justify-content:center; gap:3px; min-height:50px; padding:5px 2px; font-size:12.5px; text-align:center}
+  }
+  /* tablet dan HP: menu di bawah, dekat jempol */
   @media (max-width:1023px){
-    body{flex-direction:column}
-    .menu{width:auto; flex-direction:row; gap:2px; padding:calc(5px + env(safe-area-inset-top)) 5px 5px; overflow:visible}
-    .menu img{display:none}
-    .menu button{flex:1 1 0; min-width:0; font-size:12px; gap:2px; padding:5px 1px; white-space:nowrap}
-    .menu svg{width:20px; height:20px}
-    .menu .reload{margin:0; font-size:12px}
+    body{flex-direction:column-reverse}
+    .menu{width:auto; flex-direction:row; gap:2px; padding:5px 6px calc(5px + env(safe-area-inset-bottom)); overflow:visible; background:#fff; border-top:1px solid var(--garis)}
+    .merek,.kel{display:none}
+    .menu button{flex:1 1 0; min-width:0; justify-content:center; min-height:46px; padding:3px 2px; color:var(--abu); gap:8px}
+    .menu button:hover{background:var(--dasar); color:var(--tinta)}
+    .menu button[aria-current="page"]{background:#EAF0FF}
+    .menu .reload{margin:0}
   }
-  @media (max-width:480px){ .menu button,.menu .reload{font-size:10.5px; letter-spacing:-.1px} }
-  @media (max-width:380px){ .menu button,.menu .reload{font-size:9.5px} }
-  @media (min-width:700px) and (max-width:1023px){
-    .menu button,.menu .reload{flex-direction:row; justify-content:center; gap:8px; font-size:15px}
+  @media (max-width:699px){
+    .menu button{flex-direction:column; gap:2px; font-size:11.5px}
+    .menu svg{width:21px; height:21px}
+    .menu .kecil,.menu .reload{display:none} .menu .lain{display:flex}
   }
+  .lembar{position:fixed; inset:0; z-index:9; background:rgba(20,27,60,.45); display:flex; align-items:flex-end}
+  .lembar[hidden]{display:none}
+  .lembar div{width:100%; background:#fff; border-radius:14px 14px 0 0; padding:10px 12px calc(14px + env(safe-area-inset-bottom)); display:grid; gap:2px}
+  .lembar button{border:0; background:none; min-height:50px; display:flex; align-items:center; gap:14px; padding:0 10px; border-radius:8px; font-size:16px; cursor:pointer; text-align:left}
+  .lembar button:active{background:var(--dasar)}
 </style>
 </head>
 <body>
-<nav class="menu" id="menu" aria-label="Menu utama Dopa"><img src="logo-dopamilk.png" alt="Dopamilk"></nav>
+<nav class="menu" id="menu" aria-label="Menu utama Dopa"><div class="merek"><img src="logo-dopamilk.png" alt=""><span>Dopamilk</span></div></nav>
 <main class="isi" id="isi"></main>
+<div class="lembar" id="lembar" role="dialog" aria-label="Menu lainnya" hidden><div></div></div>
 <script>
 /* Halaman induk: hanya menampilkan web Dopa yang sudah ada. Login dan hak akses tetap diatur masing-masing web.
    Alamat web berubah? Cukup ganti "url" di daftar ini. */
 const WEB = [
-  { id:'kasir',   nama:'Kasir',     url:'../dopamilk-event-pos/index.html', ikon:'<path d="M3 9h18v11H3zM7 9V4h10v5M7 13h2M11 13h2M15 13h2M7 16h10"/>' },
+  { id:'kasir',   nama:'Kasir', kel:'Penjualan',     url:'../dopamilk-event-pos/index.html', ikon:'<path d="M3 9h18v11H3zM7 9V4h10v5M7 13h2M11 13h2M15 13h2M7 16h10"/>' },
   { id:'admin',   nama:'Admin',     ket:'Stok, belanja, dan keuangan', url:'../dopamilk-event-pos/admin.html', ikon:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>' },
-  { id:'pndi',    nama:'PNDI',      ket:'Mitra PNDI', url:'mitra.html', segar:true, ikon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>' },
+  { id:'program', nama:'Program', kel:'Program dan promosi', ket:'Semua program Dopa yang sedang berjalan', url:'program.html', segar:true, juga:{ 'mitra.html':'pndi' }, ikon:'<rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><path d="M17 13.500v7M13.500 17h7"/>' },
   { id:'marketing', nama:'Marketing', ket:'Kontak mitra, follow up, dan template pesan', url:'marketing.html', segar:true, ikon:'<path d="M4 10v4l10 5V5zM14 9a3 3 0 010 6M6 15l1.500 5h3L9 16.500"/>' },
-  { id:'loyalty', nama:'Loyalty',   ket:'Loyalty card dan membership', luar:true, url:'https://loyalty-card-program.vercel.app/dasbor', ikon:'<rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M2.500 10h19M6 15h4"/>' },
-  { id:'tim',     nama:'Kerja tim', ket:'Tugas, kalender, dan absensi', url:'index.html', segar:true, ikon:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.500v3M15 2.500v3M8 13l3 3 5-6"/>' }
+  { id:'loyalty', nama:'Loyalty', kecil:true,   ket:'Loyalty card dan membership', luar:true, url:'https://loyalty-card-program.vercel.app/dasbor', ikon:'<rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M2.500 10h19M6 15h4"/>' },
+  { id:'tim',     nama:'Kerja tim', kel:'Tim', ket:'Tugas, kalender, dan absensi', url:'index.html', segar:true, ikon:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.500v3M15 2.500v3M8 13l3 3 5-6"/>' }
 ];
-const menu = document.getElementById('menu'), isi = document.getElementById('isi');
-const cari = id => WEB.find(w => w.id === id);
+const menu = document.getElementById('menu'), isi = document.getElementById('isi'), lembar = document.getElementById('lembar');
+const cari = id => WEB.find(w => w.id === (id === 'pndi' ? 'program' : id));      // alamat lama #pndi tetap jalan
 const jalur = u => new URL(u, location.href).pathname.replace(/\/$/, '/index.html');
 const simpan = id => { try { localStorage.setItem('dopa.layar', id); } catch (e) {} };
 const ingat = () => { try { return localStorage.getItem('dopa.layar'); } catch (e) { return null; } };
@@ -89,10 +105,13 @@ function sambungTautan(w) {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return;
     const tuju = WEB.find(x => !x.luar && x !== w && jalur(x.url) === jalur(a.href));
-    if (tuju) { e.preventDefault(); buka(tuju.id); }
+    if (tuju) { e.preventDefault(); buka(tuju.id); return; }
+    /* halaman yang sekarang tinggal di dalam menu lain, mis. mitra.html di Program */
+    const induk = WEB.find(x => x.juga && Object.keys(x.juga).some(u => jalur(u) === jalur(a.href)));
+    if (induk) { e.preventDefault(); buka(induk.id, induk.juga[Object.keys(induk.juga).find(u => jalur(u) === jalur(a.href))]); }
   }, true);
 }
-function buatPanel(w) {
+function buatPanel(w, bagian) {
   w.panel = document.createElement('section');
   w.panel.className = 'panel'; w.panel.setAttribute('aria-label', w.nama);
   if (w.luar) {
@@ -103,22 +122,36 @@ function buatPanel(w) {
   w.frame = document.createElement('iframe');
   w.frame.title = w.nama; w.frame.allow = 'camera; clipboard-write; fullscreen';
   if (!w.luar) w.frame.addEventListener('load', () => sambungTautan(w));
-  /* PNDI, Marketing, dan Kerja tim: selalu ambil versi terbaru, bukan simpanan browser. Kasir dan Admin punya pengatur versi sendiri (sw.js). */
-  w.frame.src = w.segar ? w.url + '?t=' + Date.now() : w.url;
+  /* Program, Marketing, dan Kerja tim: selalu ambil versi terbaru, bukan simpanan browser. Kasir dan Admin punya pengatur versi sendiri (sw.js). */
+  w.frame.src = (w.segar ? w.url + '?t=' + Date.now() : w.url) + (bagian ? '#' + bagian : '');
   w.panel.appendChild(w.frame); isi.appendChild(w.panel);
 }
 /* Web baru dimuat saat pertama dibuka, lalu dibiarkan hidup supaya order kasir tidak hilang saat pindah menu. */
-function buka(id) {
+function buka(id, bagian) {
+  if (id === 'pndi') bagian = 'pndi';
   const w = cari(id) || WEB[0];
-  if (!w.panel) buatPanel(w);
+  if (!w.panel) buatPanel(w, bagian); else if (bagian) w.frame.contentWindow.location.hash = bagian;
   WEB.forEach(x => { if (x.panel) x.panel.hidden = x !== w; if (x === w) x.btn.setAttribute('aria-current', 'page'); else x.btn.removeAttribute('aria-current'); });
+  if (w.kecil) lain.setAttribute('aria-current', 'page'); else lain.removeAttribute('aria-current');
   aktif = w; simpan(w.id); document.title = w.nama + ' | Dopa';
   if (location.hash.slice(1) !== w.id) history.replaceState(null, '', '#' + w.id);
 }
-WEB.forEach(w => { w.btn = tombol('', w.ikon, w.nama, w.ket, () => buka(w.id)); });
-tombol('reload', '<path d="M20 11a8 8 0 10-2.300 6.300M20 5v6h-6"/>', 'Refresh', 'Muat ulang halaman yang sedang dibuka', () => {
-  if (aktif.luar) aktif.frame.src = aktif.url; else aktif.frame.contentWindow.location.reload();
+const muatUlang = () => { if (aktif.luar) aktif.frame.src = aktif.url; else aktif.frame.contentWindow.location.reload(); };
+const IK_ULANG = '<path d="M20 11a8 8 0 10-2.300 6.300M20 5v6h-6"/>';
+WEB.forEach(w => {
+  if (w.kel) { const k = document.createElement('div'); k.className = 'kel'; k.textContent = w.kel; menu.appendChild(k); }
+  w.btn = tombol(w.kecil ? 'kecil' : '', w.ikon, w.nama, w.ket, () => buka(w.id));
 });
+tombol('reload', IK_ULANG, 'Refresh', 'Muat ulang halaman yang sedang dibuka', muatUlang);
+/* HP: menu yang tidak muat pindah ke lembar "Lainnya" */
+const lain = tombol('lain', '<circle cx="5" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="19" cy="12" r="1.200"/>', 'Lainnya', 'Menu lainnya', () => { lembar.hidden = false; lembar.querySelector('button').focus(); });
+[...WEB.filter(w => w.kecil).map(w => [w.ikon, w.nama, () => buka(w.id)]), [IK_ULANG, 'Refresh halaman ini', muatUlang]].forEach(([ik, n, aksi]) => {
+  const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ik + '</svg><span>' + n + '</span>';
+  b.addEventListener('click', aksi); lembar.firstElementChild.appendChild(b);
+});
+lembar.addEventListener('click', () => { lembar.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lembar.hidden = true; });
 window.addEventListener('hashchange', () => buka(location.hash.slice(1)));
 buka(location.hash.slice(1) || ingat());
 </script>

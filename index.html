@@ -5,31 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Tim Dopa | Dopamilku</title>
 <link rel="icon" href="logo-dopamilk.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>if (self !== top) document.documentElement.classList.add("bingkai");</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
+  @font-face{font-family:Figtree; src:url(font/figtree.woff2) format("woff2"); font-weight:400 650; font-display:swap}
   :root{
-    --blue:#0B34BD; --blue-ink:#0A2A99; --blue-wash:#EAF0FF; --blue-line:#CFD9F7;
-    --yellow:#FAB400; --yellow-wash:#FFF4D1;
-    --paper:#F6F8FF; --ink:#101A45; --muted:#5B6592; --white:#fff;
-    --ok:#17855B; --ok-wash:#E1F5EC; --warn:#8A5800; --warn-wash:#FFF1CC; --bad:#C0352E; --bad-wash:#FDE7E5;
-    --r-card:18px; --r-ctl:10px;
-    --font-head:'Fredoka','Raleway',system-ui,sans-serif;
-    --font-body:'Raleway',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --blue:#0B34BD; --blue-ink:#0A2A99; --blue-wash:#EAF0FF; --blue-line:#E1E5EF; --line-2:#C9D1E4;
+    --yellow:#FAB400; --yellow-wash:#FFF1CC;
+    --paper:#F5F7FB; --ink:#141B3C; --muted:#5A6380; --white:#fff;
+    --ok:#17855B; --ok-wash:#E1F5EC; --warn:#7A4D00; --warn-wash:#FFF1CC; --bad:#C0352E; --bad-wash:#FDE7E5;
+    --r-card:12px; --r-ctl:8px;
+    --font-head:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-body:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0; min-height:100vh; background:var(--paper); color:var(--ink);
     font-family:var(--font-body); font-size:15px; line-height:1.5; font-weight:500;
-  }
-  /* bercak sapi di pojok, satu-satunya dekorasi */
-  body::before{
-    content:""; position:fixed; right:-140px; bottom:-160px; width:560px; height:560px; z-index:0; pointer-events:none;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cpath fill='%23E6ECFF' d='M70 40C150 -10 260 20 280 100C300 170 230 190 250 250C270 310 190 380 110 340C30 300 60 230 30 180C0 130 10 70 70 40Z'/%3E%3C/svg%3E") no-repeat center/contain;
   }
   #app{position:relative; z-index:1; min-height:100vh}
   h1,h2,h3,h4{font-family:var(--font-head); margin:0; font-weight:600; letter-spacing:.1px}
@@ -56,7 +50,7 @@
   .btn.admin-link{background:var(--yellow); border-color:var(--yellow); color:var(--ink)}
   .btn.admin-link:hover{background:#E5A400; border-color:#E5A400}
   .iconbtn{
-    width:38px; height:38px; border-radius:50%; border:2px solid var(--blue-line); background:#fff; cursor:pointer;
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--blue-line); background:#fff; cursor:pointer;
     font-weight:800; font-size:16px; color:var(--blue); display:grid; place-items:center; line-height:1;
   }
   .iconbtn:hover{border-color:var(--blue); background:var(--blue-wash)}
@@ -121,7 +115,7 @@
   /* ---------- kartu anggota ---------- */
   .members{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px}
   .member{
-    background:#fff; border:2px solid var(--blue-line); border-radius:var(--r-card); padding:18px;
+    background:#fff; border:1px solid var(--blue-line); border-radius:var(--r-card); padding:18px;
     cursor:pointer; text-align:left; transition:border-color .15s, box-shadow .15s;
   }
   .member:hover{border-color:var(--blue); box-shadow:0 6px 0 var(--blue-wash)}
@@ -135,8 +129,6 @@
   .counts b{font-family:var(--font-head); font-size:19px; color:var(--ink); margin-right:3px; font-weight:600}
   .now{font-size:13px; color:var(--muted); font-weight:600; overflow-wrap:anywhere}
   .now b{color:var(--ink)}
-  .glass{flex:none; width:56px}
-  .glass svg{display:block; width:100%; height:auto; overflow:visible}
 
   /* ---------- papan kerja ---------- */
   .board-head{display:flex; align-items:center; gap:20px; flex-wrap:wrap; margin:6px 0 18px}
@@ -144,13 +136,12 @@
   .who h2{font-size:26px; color:var(--blue); font-weight:700; line-height:1.15}
   .who p{color:var(--muted); font-weight:600}
   .load-box{display:flex; align-items:flex-end; gap:12px}
-  .load-box .glass{width:44px}
   .load-box small{display:block; color:var(--muted); font-weight:600; font-size:12.5px; margin-top:3px}
   .switcher{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:18px}
   .switcher > span{font-weight:700; color:var(--muted); font-size:13.5px; margin-right:4px}
   .pick{
     display:inline-flex; align-items:center; gap:8px; padding:4px 14px 4px 4px; border-radius:999px; cursor:pointer;
-    border:2px solid var(--blue-line); background:#fff; font-weight:700; font-size:13.5px;
+    border:1px solid var(--blue-line); background:#fff; font-weight:700; font-size:13.5px;
   }
   .pick:hover{border-color:var(--blue)}
   .pick[aria-pressed="true"]{border-color:var(--blue); background:var(--blue-wash)}
@@ -158,21 +149,21 @@
   .notice.bad{background:var(--bad-wash); color:var(--bad)}
 
   .board{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start}
-  .col{background:rgba(255,255,255,.7); border:2px solid var(--blue-line); border-radius:var(--r-card); padding:14px; min-height:220px}
+  .col{background:rgba(255,255,255,.7); border:1px solid var(--blue-line); border-radius:var(--r-card); padding:14px; min-height:220px}
   .col.over{border-color:var(--blue); background:var(--blue-wash)}
   .col-head{display:flex; align-items:center; gap:10px; margin-bottom:12px}
   .col-head h3{font-size:18px; font-weight:600}
   .col-head small{color:var(--muted); font-weight:600; font-size:12.5px}
-  .col-count{margin-left:auto; min-width:28px; text-align:center; padding:1px 9px; border-radius:999px; background:#fff; border:2px solid var(--blue-line); font-weight:700; font-size:13px}
+  .col-count{margin-left:auto; min-width:28px; text-align:center; padding:1px 9px; border-radius:999px; background:#fff; border:1px solid var(--blue-line); font-weight:700; font-size:13px}
   .mark{width:14px; height:14px; border-radius:50%; flex:none}
   .mark.todo{border:3px solid #8E9AD0}
   .mark.doing{background:var(--yellow)}
   .mark.done{background:var(--blue)}
   .cards{display:flex; flex-direction:column; gap:10px}
-  .empty{border:2px dashed var(--blue-line); border-radius:14px; padding:18px 12px; text-align:center; color:var(--muted); font-weight:600; font-size:13.5px}
+  .empty{border:1px dashed var(--line-2); border-radius:14px; padding:18px 12px; text-align:center; color:var(--muted); font-weight:600; font-size:13.5px}
 
   .task{
-    background:#fff; border:2px solid var(--blue-line); border-radius:14px; padding:12px 14px; cursor:pointer;
+    background:#fff; border:1px solid var(--blue-line); border-radius:14px; padding:12px 14px; cursor:pointer;
     transition:border-color .15s;
   }
   .task:hover{border-color:var(--blue)}
@@ -197,7 +188,7 @@
   /* ---------- atur beban ---------- */
   /* semua anggota selalu sebaris (tidak ada yang turun ke bawah); kalau tidak muat, geser ke samping */
   .lanes{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(200px,1fr); gap:12px; align-items:stretch; overflow-x:auto; padding-bottom:10px}
-  .lane{background:rgba(255,255,255,.75); border:2px solid var(--blue-line); border-radius:var(--r-card); padding:12px; min-height:200px; min-width:0}
+  .lane{background:rgba(255,255,255,.75); border:1px solid var(--blue-line); border-radius:var(--r-card); padding:12px; min-height:200px; min-width:0}
   .lane-nav{position:sticky; bottom:12px; z-index:15; display:flex; justify-content:center; gap:8px; margin-top:12px; pointer-events:none}
   .lane-nav[hidden]{display:none}
   .lane-nav .btn{pointer-events:auto; box-shadow:0 4px 14px rgba(11,52,189,.28)}
@@ -207,14 +198,13 @@
   .lane-name{flex:1; min-width:0; line-height:1.25}
   .lane-name strong{display:block; font-family:var(--font-head); font-size:18px; font-weight:600}
   .lane-name small{color:var(--muted); font-weight:600; font-size:12.5px}
-  .lane .glass{width:34px}
   .lane-meta{display:flex; align-items:center; gap:8px; margin:10px 0 12px}
   .lane-meta small{color:var(--muted); font-weight:600; font-size:12.5px}
   .task.compact{padding:10px 12px}
   .task.compact h4{font-size:14px}
   .move{display:flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; font-weight:700; color:var(--muted)}
   .move select{
-    font:inherit; font-size:12.5px; font-weight:700; color:var(--ink); padding:4px 8px; border:2px solid var(--blue-line);
+    font:inherit; font-size:12.5px; font-weight:700; color:var(--ink); padding:4px 8px; border:1px solid var(--blue-line);
     border-radius:8px; background:#fff; max-width:140px; cursor:pointer;
   }
 
@@ -222,7 +212,7 @@
   .cal-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0 14px}
   .cal-nav{display:flex; align-items:center; gap:8px; margin-right:auto}
   .cal-title{font-family:var(--font-head); font-size:25px; color:var(--blue); font-weight:700; min-width:180px; text-align:center}
-  .cal{background:#fff; border:2px solid var(--blue-line); border-radius:var(--r-card); overflow:hidden}
+  .cal{background:#fff; border:1px solid var(--blue-line); border-radius:var(--r-card); overflow:hidden}
   .cal-dow{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); background:var(--blue-wash); font-weight:800; font-size:12.5px; color:var(--blue-ink); text-align:center; padding:8px 0}
   .cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr))}
   .day{min-height:104px; border-top:1px solid var(--blue-line); border-left:1px solid var(--blue-line); padding:6px; cursor:pointer; display:flex; flex-direction:column; gap:4px; min-width:0}
@@ -233,7 +223,7 @@
   .day.today .dnum{background:var(--blue); color:#fff}
   .evs{display:flex; flex-direction:column; gap:3px; min-width:0}
   .ev-chip{
-    text-align:left; border:0; cursor:pointer; padding:2px 7px; border-radius:6px; font-size:11.5px; font-weight:700;
+    text-align:left; border:0; cursor:pointer; padding:2px 7px; border-radius:6px; font-size:12px; font-weight:700;
     background:var(--blue-wash); color:var(--blue-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%;
   }
   .ev-chip.multi{background:var(--yellow-wash); color:var(--warn)}
@@ -245,24 +235,24 @@
   .cs-siap{background:var(--blue-wash); color:var(--blue-ink)}
   .cs-tayang{background:var(--ok-wash); color:var(--ok)}
   .cc-filter{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px}
-  .cc-pill{border:2px solid var(--blue-line); background:#fff; border-radius:999px; padding:4px 12px; font:inherit; font-weight:700; font-size:13px; cursor:pointer; color:var(--ink)}
+  .cc-pill{border:1px solid var(--blue-line); background:#fff; border-radius:999px; padding:4px 12px; font:inherit; font-weight:700; font-size:13px; cursor:pointer; color:var(--ink)}
   .cc-pill:hover{border-color:var(--blue)}
   .cc-pill[aria-pressed="true"]{border-color:var(--blue); background:var(--blue-wash)}
   .cc-pill b{font-family:var(--font-head); color:var(--blue); margin-left:4px}
-  .cc-sel{border:2px solid var(--blue-line); border-radius:999px; padding:5px 12px; font:inherit; font-weight:700; font-size:13px; background:#fff; color:var(--ink); cursor:pointer}
+  .cc-sel{border:1px solid var(--blue-line); border-radius:999px; padding:5px 12px; font:inherit; font-weight:700; font-size:13px; background:#fff; color:var(--ink); cursor:pointer}
   .cc-legend{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; font-size:12.5px; color:var(--muted); align-items:center}
   .agenda-item .btn.mini{flex:none}
   .cc-link{font-size:13px; font-weight:700; margin-top:4px; display:inline-block}
-  .ev-more{border:0; background:transparent; cursor:pointer; text-align:left; font-size:11.5px; font-weight:800; color:var(--muted); padding:0 4px}
+  .ev-more{border:0; background:transparent; cursor:pointer; text-align:left; font-size:12px; font-weight:800; color:var(--muted); padding:0 4px}
 
   .agenda{margin-top:26px}
   .agenda h3{font-size:19px; color:var(--blue); margin-bottom:10px}
   .agenda-list{display:flex; flex-direction:column; gap:10px}
-  .agenda-item{display:flex; gap:14px; align-items:center; background:#fff; border:2px solid var(--blue-line); border-radius:14px; padding:12px 14px; cursor:pointer}
+  .agenda-item{display:flex; gap:14px; align-items:center; background:#fff; border:1px solid var(--blue-line); border-radius:14px; padding:12px 14px; cursor:pointer}
   .agenda-item:hover{border-color:var(--blue)}
   .adate{flex:none; width:58px; text-align:center; line-height:1.1; background:var(--blue-wash); border-radius:12px; padding:8px 4px}
   .adate b{display:block; font-family:var(--font-head); font-size:21px; color:var(--blue); font-weight:600}
-  .adate span{font-size:11.5px; font-weight:800; color:var(--blue-ink)}
+  .adate span{font-size:12px; font-weight:800; color:var(--blue-ink)}
   .abody{flex:1; min-width:0}
   .abody h4{font-family:var(--font-body); font-weight:700; font-size:15px; overflow-wrap:anywhere}
   .abody p{font-size:13px; color:var(--muted); font-weight:600}
@@ -271,29 +261,29 @@
 
   /* ---------- absensi ---------- */
   .att-sum{display:flex; flex-wrap:wrap; gap:10px; margin:6px 0 16px}
-  .att-pill{background:#fff; border:2px solid var(--blue-line); border-radius:14px; padding:8px 14px; font-weight:700; font-size:13px; color:var(--muted)}
+  .att-pill{background:#fff; border:1px solid var(--blue-line); border-radius:14px; padding:8px 14px; font-weight:700; font-size:13px; color:var(--muted)}
   .att-pill b{display:block; font-family:var(--font-head); font-size:22px; color:var(--ink); font-weight:600; line-height:1.2}
   .att-pill small{font-size:12px; font-weight:700}
   .att-pill.warn b{color:var(--bad)}
   .att-tools{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
   .att-list{display:flex; flex-direction:column; gap:8px}
-  .att-row{display:grid; grid-template-columns:64px 118px 1fr; align-items:center; gap:10px; background:#fff; border:2px solid var(--blue-line); border-radius:14px; padding:8px 12px}
+  .att-row{display:grid; grid-template-columns:64px 118px 1fr; align-items:center; gap:10px; background:#fff; border:1px solid var(--blue-line); border-radius:14px; padding:8px 12px}
   .att-row.off{background:#F3F5FC}
   .att-row.today{border-color:var(--yellow)}
   .att-date{line-height:1.1}
   .att-date b{font-family:var(--font-head); font-size:21px; font-weight:600}
   .att-date span{display:block; font-size:12px; font-weight:700; color:var(--muted)}
   .att-hrs-txt{font-size:13px; color:var(--muted); font-weight:700}
-  .seg{display:inline-flex; border:2px solid var(--blue-line); border-radius:10px; overflow:hidden; justify-self:start}
+  .seg{display:inline-flex; border:1px solid var(--blue-line); border-radius:10px; overflow:hidden; justify-self:start}
   .seg-btn{border:0; background:#fff; cursor:pointer; padding:7px 16px; font-weight:700; font-size:13.5px; color:var(--muted)}
-  .seg-btn + .seg-btn{border-left:2px solid var(--blue-line)}
+  .seg-btn + .seg-btn{border-left:1px solid var(--blue-line)}
   .seg-btn:hover:not([disabled]){background:var(--blue-wash)}
   .seg-btn[disabled]{cursor:not-allowed; opacity:.6}
   .seg-btn.on.masuk{background:var(--blue); color:#fff}
   .seg-btn.on.cuti{background:var(--yellow); color:var(--ink)}
   .seg-btn.on.lembur{background:var(--ink); color:#fff}
   .att-ot{grid-column:1 / -1; display:grid; grid-template-columns:1fr 120px; gap:8px}
-  .att-ot input{font:inherit; font-weight:600; color:var(--ink); padding:8px 10px; border:2px solid var(--blue-line); border-radius:var(--r-ctl); width:100%; background:#fff}
+  .att-ot input{font:inherit; font-weight:600; color:var(--ink); padding:8px 10px; border:1px solid var(--blue-line); border-radius:var(--r-ctl); width:100%; background:#fff}
   .att-ot input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-wash)}
   .att-ot input:disabled{background:#F2F4FB; color:var(--muted)}
 
@@ -310,7 +300,7 @@
   .field small{color:var(--muted); font-weight:600; font-size:12.5px}
   .field input,.field select,.field textarea{
     font:inherit; font-weight:600; color:var(--ink); background:#fff; width:100%;
-    padding:10px 12px; border:2px solid var(--blue-line); border-radius:var(--r-ctl);
+    padding:10px 12px; border:1px solid var(--blue-line); border-radius:var(--r-ctl);
   }
   .field input:focus,.field select:focus,.field textarea:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-wash)}
   .field input:disabled,.field select:disabled,.field textarea:disabled{background:#F2F4FB; color:var(--muted)}
@@ -318,7 +308,7 @@
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
   .checks{display:flex; flex-wrap:wrap; gap:8px}
   .collab-opt{
-    display:inline-flex; align-items:center; gap:7px; padding:6px 12px 6px 9px; border:2px solid var(--blue-line);
+    display:inline-flex; align-items:center; gap:7px; padding:6px 12px 6px 9px; border:1px solid var(--blue-line);
     border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; background:#fff;
   }
   .collab-opt[hidden]{display:none}
@@ -331,7 +321,7 @@
 
   /* ---------- login ---------- */
   .center{min-height:100vh; display:grid; place-items:center; padding:24px}
-  .login{width:100%; max-width:410px; background:#fff; border:2px solid var(--blue-line); border-top:6px solid var(--yellow); border-radius:24px; padding:28px; text-align:center}
+  .login{width:100%; max-width:410px; background:#fff; border:1px solid var(--blue-line); border-top:6px solid var(--yellow); border-radius:24px; padding:28px; text-align:center}
   .login img{width:150px; height:auto; display:block; margin:0 auto 6px}
   .login h1{font-size:24px; color:var(--blue); font-weight:700}
   .login .sub{color:var(--muted); font-weight:600; margin:4px 0 20px}
@@ -390,6 +380,80 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
   }
+
+  /* ===== TAMPILAN 2027: biru hanya untuk yang bisa ditekan atau sedang dipilih, kuning untuk yang butuh perhatian, sisanya netral ===== */
+  body{font-variant-numeric:tabular-nums}
+  :focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  h1,h2,h3,h4{letter-spacing:-.01em}
+  .btn{border-width:1px; padding:8px 15px; font-weight:600} .btn:active{transform:none}
+  .btn.ghost{color:var(--ink); border-color:var(--line-2)} .btn.ghost:hover{background:var(--paper); border-color:var(--line-2)}
+  .btn.mini{padding:5px 11px; font-size:13px; border-radius:7px}
+  .iconbtn{width:36px; height:36px; border-radius:8px; border-color:var(--line-2); color:var(--ink)} .iconbtn:hover{background:var(--paper); border-color:var(--line-2)}
+  .chip{border-radius:6px; padding:2px 8px; font-size:12.5px; font-weight:600}
+  .w-ringan,.w-sedang{background:#EDF0F7; color:var(--muted)} .w-berat{background:var(--ink); color:#fff}
+  .due,.s-todo,.cs-ide{background:#EDF0F7}
+
+  .topbar{padding:0 24px; min-height:56px; gap:8px 26px; flex-wrap:nowrap; border-bottom:1px solid var(--blue-line)}
+  .brand{margin-right:0} .brand img{height:38px} .brand strong{font-size:17px; color:var(--ink); font-weight:650; white-space:nowrap} .brand span{display:none}
+  .bingkai .brand img,.bingkai .admin-link{display:none}
+  .tabs{align-self:stretch; background:none; padding:0; border-radius:0; gap:0; margin-right:auto; overflow-x:auto; scrollbar-width:none}
+  .tab{border-radius:0; padding:0 12px; min-height:56px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent}
+  .tab:hover{color:var(--ink)} .tab:focus-visible{outline-offset:-3px}
+  .tab[aria-current="page"]{background:none; color:var(--blue); border-color:var(--blue)}
+  .me-text b{font-size:13.5px; font-weight:600} .me-text small{font-weight:500} .me .avatar{width:34px; height:34px}
+  .btn.admin-link{background:#fff; border-color:var(--line-2); color:var(--ink)} .btn.admin-link:hover{background:var(--paper); border-color:var(--line-2)}
+
+  .page{padding:22px 24px 64px}
+  .page-title,.who h2{font-size:22px; color:var(--ink); font-weight:650; letter-spacing:-.015em} .page-sub,.who p{font-weight:500; margin-top:2px}
+  .summary{margin:14px 0 18px; font-weight:500} .summary b{font-size:20px; font-weight:650}
+  .member{padding:16px} .member:hover{border-color:var(--line-2); box-shadow:none} .member.is-me{border-color:var(--blue-line)}
+  .member-head strong{font-size:16.5px; font-weight:650} .member-head small,.now,.counts,.lane-name small,.lane-meta small,.load-box small,.col-head small{font-weight:500}
+  .member-body{margin-top:12px} .counts b{font-size:17px; font-weight:650} .now b{font-weight:600}
+  .switcher{margin-bottom:16px} .pick{border-radius:8px; border-color:var(--line-2); font-weight:600; padding:4px 12px 4px 5px} .pick .avatar{width:26px; height:26px}
+  .pick:hover{border-color:var(--line-2); background:var(--paper)}
+  .notice{border-radius:8px; font-weight:500}
+  .col,.lane{background:#EDF0F7; border-color:transparent; padding:10px} .col.over,.lane.over{border-color:var(--blue)}
+  .col-head{margin:2px 4px 10px; gap:8px} .col-head h3{font-size:15px; font-weight:650} .col-count{border:0; background:none; color:var(--muted); font-weight:600; padding:0; min-width:0}
+  .mark{width:10px; height:10px} .mark.todo{border-width:2px}
+  .cards{gap:8px} .empty{border-radius:10px; font-weight:500; background:none}
+  .task{border-radius:10px; padding:11px 12px} .task:hover{border-color:var(--line-2)}
+  .task h4{font-weight:600; font-size:14.5px} .task .note,.collab{font-weight:500} .collab{color:var(--muted)}
+  .task-actions .btn.mini{background:#fff; color:var(--ink); border-color:var(--line-2)} .task-actions .btn.mini:hover{background:var(--paper)}
+  .task-actions .btn.mini:not(.ghost){color:var(--blue)}
+  .helping h3,.agenda h3{font-size:16px; color:var(--ink)}
+  .lane-head{padding:2px 2px 0} .lane-name strong{font-size:15.5px; font-weight:650} .lane-meta{margin:8px 2px 10px}
+  /* 5 anggota harus muat sebaris di laptop 1280px dengan menu samping terbuka */
+  .lanes{grid-auto-columns:minmax(184px,1fr); gap:10px} .lane{padding:8px} .task.compact{padding:10px} .lane-head{gap:8px} .lane-meta{gap:6px; flex-wrap:wrap}
+  .lane-nav .btn{box-shadow:0 4px 14px rgba(20,27,60,.22)} .lane-nav .btn:disabled{visibility:hidden}
+  .move{font-weight:500} .move select{border:1px solid var(--line-2); border-radius:7px; font-weight:600}
+  .cal-title{font-size:18px; color:var(--ink); font-weight:650; min-width:150px}
+  .cal-dow{background:none; color:var(--muted); font-weight:600; border-bottom:0} .day{min-height:88px} .day:hover{background:var(--paper)} .day.out{background:#FAFBFD}
+  .dnum{font-weight:600; border-radius:7px} .ev-chip{font-size:12px; font-weight:600; border-radius:5px} .ev-chip:hover{outline:0; filter:brightness(.96)}
+  .cc-pill,.cc-sel{border-radius:8px; border-color:var(--line-2); font-weight:600} .cc-pill:hover{border-color:var(--line-2); background:var(--paper)} .cc-pill b{color:inherit; font-weight:650}
+  .cc-pill[aria-pressed="true"]{color:var(--blue)}
+  .agenda-list{gap:0; background:#fff; border:1px solid var(--blue-line); border-radius:12px; overflow:hidden} .agenda-list:empty{display:none}
+  .agenda-list .agenda-item{border:0; border-radius:0} .agenda-list .agenda-item + .agenda-item{border-top:1px solid var(--blue-line)} .agenda-list .agenda-item:hover{background:var(--paper)}
+  .adate{background:none; padding:0; width:44px} .adate b{font-size:19px; color:var(--ink); font-weight:650} .adate span{font-weight:500; font-size:12.5px; color:var(--muted)}
+  .abody h4{font-weight:600} .abody p,.apic{font-weight:500} .apic{color:var(--muted)}
+  .att-sum{gap:0; background:#fff; border:1px solid var(--blue-line); border-radius:12px; overflow:hidden} .att-pill{flex:1 1 110px; border:0; border-radius:0; box-shadow:1px 0 0 var(--blue-line),0 1px 0 var(--blue-line); padding:11px 16px; font-weight:500} .att-pill b{font-size:20px; font-weight:650} .att-pill small{font-weight:500}
+  .att-list{gap:0; background:#fff; border:1px solid var(--blue-line); border-radius:12px; overflow:hidden} .att-row{border:0; border-radius:0; padding:7px 14px} .att-row + .att-row{border-top:1px solid var(--blue-line)} .att-row.off{background:#FAFBFD} .att-row.today{border-color:var(--blue-line); box-shadow:inset 3px 0 0 var(--yellow)}
+  .att-date b{font-size:17px; font-weight:650} .att-date span,.att-hrs-txt{font-weight:500; font-size:13px}
+  .seg{border-color:var(--line-2); border-radius:8px} .seg-btn{padding:6px 14px; font-weight:600} .seg-btn.on.cuti{background:#FFF1CC; color:var(--warn)}
+  .backdrop{background:rgba(20,27,60,.45)} .dialog{border-top:0; border-radius:14px; padding:20px 22px} .dialog h3{font-size:18px; color:var(--ink); font-weight:650}
+  .field label,.field .lbl{font-weight:600} .field small,.by{font-weight:500} .field input,.field select,.field textarea,.att-ot input{border-color:var(--line-2); font-weight:500; padding:9px 11px}
+  .collab-opt{border-radius:8px; border-color:var(--line-2); font-weight:600}
+  .login{border-top:1px solid var(--blue-line); border-radius:14px} .login img{width:104px} .login h1{font-size:20px; color:var(--ink); font-weight:650} .login .sub,.hint{font-weight:500}
+  .toast{border-radius:10px; font-weight:500}
+  .cup{position:relative; flex:none; width:74px; aspect-ratio:180/256} .cup img{position:absolute; inset:0; width:100%; height:100%} .cup .pucat{filter:grayscale(1); opacity:.3}
+  .member-body{align-items:center} .member-info{gap:4px} .poin{margin:0; font-weight:500; color:var(--muted)} .poin b{font-size:22px; font-weight:650; color:var(--ink); letter-spacing:-.015em} .chip.penuh{background:var(--yellow); color:var(--ink)}
+  .load-box{align-items:center} .load-box .cup{width:46px} .load-box small{margin-top:0}
+  .cup-info{margin:-8px 0 16px; color:var(--muted); font-size:14px}
+  @media (max-width:900px){
+    .topbar{flex-wrap:wrap; padding:0 16px; gap:0 12px} .brand{margin-right:auto; min-height:48px} .me{min-height:48px}
+    .tabs{order:3; width:calc(100% + 32px); margin:0 -16px; padding:0 6px; border-top:1px solid var(--blue-line)} .tab{min-height:42px; padding:0 11px}
+    .page{padding:16px 16px 56px}
+  }
+  @media (max-width:640px){ .day{min-height:52px} .page-title,.who h2{font-size:20px} .ev-chip{border-radius:50%; font-size:0; padding:0} .cal-title{font-size:17px} }
 </style>
 </head>
 <body>
@@ -410,7 +474,11 @@ const CONFIG = {
   WEIGHT_POINTS: { ringan: 1, sedang: 2, berat: 3 },
   // Batas beban kerja (total poin tugas yang belum Done)
   LOAD_LEVELS: { longgar: 3, pas: 7 },   // sampai 3 = Longgar, sampai 7 = Pas, di atasnya = Penuh
-  LOAD_FULL_AT: 10,                       // gelas dianggap penuh di poin ini
+  // Cup pencapaian: terisi dari tugas yang selesai bulan ini, mulai lagi dari kosong tiap tanggal 1
+  CUP_PENUH: 30,                          // cup penuh di poin ini
+  POIN_HADIR: 0.5,                        // poin per hari hadir, untuk anggota yang mengisi absensi (Fitri)
+  // Rasa favorit tiap orang: nama depan (huruf kecil) dan nama file di folder cup/
+  CUP: { naib: 'guava-bliss', irham: 'guava-bliss', hanif: 'green-glee', apis: 'mango-mood', anye: 'milky-orange', fitri: 'strawberry-crush' },
   // Tugas kolaborasi ikut menambah beban orang yang membantu?
   // 0 = tidak ikut dihitung, 0.5 = dihitung setengah bobot, 1 = dihitung penuh
   COLLAB_FACTOR: 0,
@@ -438,7 +506,7 @@ const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agu
 const mShort = i => MONTHS_ID[i].slice(0, 3);
 
 const now0 = new Date();
-const state = {
+const state = { hadir: {},
   me: null, profiles: [], tasks: [], events: [], eventsOk: true, isAdmin: false,
   content: [], contentOk: true,
   view: 'overview', selectedId: null,
@@ -446,7 +514,7 @@ const state = {
   cc: { y: now0.getFullYear(), m: now0.getMonth(), status: '', platform: '', mine: false },
   att: { userId: null, y: now0.getFullYear(), m: now0.getMonth(), rows: {}, ok: true, loading: false }
 };
-let session = null, channels = [], glassSeq = 0;
+let session = null, channels = [];
 
 const pad = n => String(n).padStart(2, '0');
 const ymd = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
@@ -517,23 +585,29 @@ function workload(uid) {
   pts = Math.round(pts * 10) / 10;
   const L = CONFIG.LOAD_LEVELS;
   const level = pts <= L.longgar ? { k: 'low', label: 'Longgar' } : pts <= L.pas ? { k: 'mid', label: 'Pas' } : { k: 'high', label: 'Penuh' };
-  return { pts, count, level, pct: Math.min(100, Math.round(pts / CONFIG.LOAD_FULL_AT * 100)) };
+  return { pts, count, level };
 }
 
-/* Gelas susu: makin penuh, makin berat beban kerjanya */
-function glassSvg(wl) {
-  const id = 'g' + (++glassSeq);
-  const top = 6, bottom = 60, h = bottom - top;
-  const fillH = Math.round(h * wl.pct / 100);
-  const fillColor = wl.level.k === 'high' ? 'var(--yellow)' : 'var(--blue)';
-  const shape = 'M6 6H42L38.2 57.6Q38 60 35.4 60H12.6Q10 60 9.8 57.6Z';
-  return `<svg viewBox="0 -10 48 72" role="img" aria-label="Beban kerja ${esc(wl.level.label)}, ${wl.pts} poin">
-    <defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs>
-    <path d="M27 24L37 -8" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-    <path d="${shape}" fill="var(--blue-wash)"/>
-    <g clip-path="url(#${id})"><rect x="0" y="${bottom - fillH}" width="48" height="${fillH + 2}" fill="${fillColor}"/></g>
-    <path d="${shape}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>
-  </svg>`;
+/* ---------- cup pencapaian ---------- */
+const awalBulan = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
+const angka = n => String(n).replace('.', ',');
+function capaian(uid) {
+  const mulai = awalBulan();
+  let tugas = 0;
+  for (const t of state.tasks) if (t.owner_id === uid && t.status === 'done' && doneTime(t) >= mulai) tugas += CONFIG.WEIGHT_POINTS[t.weight] || 1;
+  const hari = state.hadir[uid] || 0, hadir = hari * CONFIG.POIN_HADIR, pts = tugas + hadir;
+  return { pts, hari, hadir, pct: Math.min(100, pts / CONFIG.CUP_PENUH * 100) };
+}
+/* Cup Dopa rasa favorit: bagian yang belum terisi tampil pucat */
+function cupHtml(p, c) {
+  const rasa = CONFIG.CUP[firstName(p.full_name).toLowerCase()] || 'original';
+  const tutup = c.pct >= 100 ? 0 : 98 - c.pct * .82;          // 98% = dasar cup, 16% = bibir cup, es ikut muncul saat penuh
+  return `<div class="cup" role="img" aria-label="Cup terisi ${angka(c.pts)} dari ${CONFIG.CUP_PENUH} poin"><img class="pucat" src="cup/${rasa}.webp" alt=""><img src="cup/${rasa}.webp" alt="" style="clip-path:inset(${tutup.toFixed(1)}% 0 0 0)"></div>`;
+}
+const cupTeks = c => `<b>${angka(c.pts)}</b> dari ${CONFIG.CUP_PENUH} poin`;
+async function loadHadir() {
+  const d = new Date(), r = await sb.rpc('hari_hadir', { p_bulan: ymd(d.getFullYear(), d.getMonth(), 1) });
+  if (!r.error) state.hadir = Object.fromEntries((r.data || []).map(x => [x.user_id, x.hari]));   // SQL upgrade 12 belum dijalankan: poin hadir 0
 }
 
 /* ---------- data ---------- */
@@ -561,7 +635,7 @@ async function loadAll() {
   state.profiles = p.data.filter(x => x.show_in_team !== false || (state.me && x.id === state.me.id));
   /* Tombol Dashboard Admin hanya untuk akun di tabel admin_dopa. Ini cuma soal tampilan;
      pengamannya sungguhan ada di database (RLS) dan di mitra.html. */
-  const [adm] = await Promise.all([sb.rpc('is_admin_dopa'), loadTasks(), loadEvents(), loadContent()]);
+  const [adm] = await Promise.all([sb.rpc('is_admin_dopa'), loadTasks(), loadEvents(), loadContent(), loadHadir()]);
   state.isAdmin = !!(adm && !adm.error && adm.data === true);
 }
 
@@ -596,7 +670,8 @@ function startRealtime() {
     if (document.querySelector('#modal-root .dialog')) return;       // jangan ganggu yang sedang mengisi form
     if (await loadContent() && state.view === 'content') renderMain();
   });
-  const onAtt = debounced(() => {
+  const onAtt = debounced(async () => {
+    await loadHadir(); if (state.view === 'overview') renderMain();
     const ae = document.activeElement;
     if (state.view === 'attendance' && !(ae && ae.matches && ae.matches('.att-ot input'))) loadAttendance(true);
   });
@@ -682,7 +757,7 @@ function renderApp() {
   <header class="topbar">
     <div class="brand">
       <img src="logo-dopamilk.png" alt="Logo Dopamilku">
-      <div><strong>Dashboard Tim Dopa</strong><span>#MengembalikanMoodmu</span></div>
+      <div><strong>Kerja tim</strong></div>
     </div>
     <nav class="tabs" aria-label="Menu utama">
       ${tabs.map(([v, l]) => `<button class="tab" data-action="nav" data-view="${v}">${l}</button>`).join('')}
@@ -724,6 +799,7 @@ function setView(v) {
 }
 
 /* ---------- ringkasan tim ---------- */
+const BULAN_CUP = () => new Date().toLocaleDateString('id-ID', { month: 'long' });
 function renderOverview() {
   const today = todayStr();
   const all = state.tasks;
@@ -735,7 +811,7 @@ function renderOverview() {
   const cards = state.profiles.map(p => {
     const mine = state.tasks.filter(t => t.owner_id === p.id);
     const c = s => mine.filter(t => t.status === s).length;
-    const wl = workload(p.id);
+    const cp = capaian(p.id);
     const doingTitles = mine.filter(t => t.status === 'doing').slice(0, 2).map(t => esc(t.title));
     const lateN = mine.filter(t => t.status !== 'done' && t.deadline && t.deadline < today).length;
     const helpN = state.tasks.filter(t => t.owner_id !== p.id && t.status !== 'done' && collabsOf(t).includes(p.id)).length;
@@ -745,10 +821,11 @@ function renderOverview() {
         <div><strong>${esc(p.full_name)}${p.id === state.me.id ? ' (kamu)' : ''}</strong><small>${esc(p.job_title || 'Anggota tim')}</small></div>
       </div>
       <div class="member-body">
-        <div class="glass">${glassSvg(wl)}</div>
+        ${cupHtml(p, cp)}
         <div class="member-info">
-          <div><span class="chip load-${wl.level.k}">Beban ${wl.level.label.toLowerCase()}</span>
-            ${lateN ? `<span class="chip due late">${lateN} lewat tenggat</span>` : ''}</div>
+          <p class="poin">${cupTeks(cp)}${cp.pct >= 100 ? ' <span class="chip penuh">Cup penuh</span>' : ''}</p>
+          ${cp.hari ? `<p class="now">Termasuk ${angka(cp.hadir)} poin dari ${cp.hari} hari hadir.</p>` : ''}
+          ${lateN ? `<div><span class="chip due late">${lateN} lewat tenggat</span></div>` : ''}
           <div class="counts"><span><b>${c('todo')}</b>To Do</span><span><b>${c('doing')}</b>Doing</span><span><b>${c('done')}</b>Done</span></div>
           <p class="now">${doingTitles.length ? `<b>Sedang dikerjakan:</b> ${doingTitles.join(', ')}` : 'Belum ada tugas yang dikerjakan.'}</p>
           ${helpN ? `<p class="now"><b>Ikut membantu</b> ${helpN} tugas rekan.</p>` : ''}
@@ -766,6 +843,7 @@ function renderOverview() {
       <span><b>${done}</b> selesai</span>
       <span class="late"><b>${late}</b> lewat tenggat</span>
     </div>
+    <p class="cup-info">Cup ${BULAN_CUP()} terisi dari tugas yang selesai: ringan 1, sedang 2, berat 3 poin. Penuh di ${CONFIG.CUP_PENUH} poin, lalu mulai lagi tanggal 1.</p>
     <section class="members" aria-label="Anggota tim">${cards || '<p class="empty">Belum ada anggota.</p>'}</section>`;
 }
 
@@ -783,9 +861,9 @@ function collabLine(t) {
   return `<div class="collab"><span class="stack">${ids.map(id => avatar(profileOf(id), 'xs')).join('')}</span><span>Bareng ${namesOf(ids).join(', ')}</span></div>`;
 }
 
-/* waktu terakhir tugas diubah (updated_at diisi otomatis database); cadangan: waktu dibuat */
+/* waktu tugas selesai (done_at diisi database); cadangan: waktu terakhir diubah */
 function doneTime(t) {
-  const v = Date.parse(t.updated_at || t.created_at || '');
+  const v = Date.parse(t.done_at || t.updated_at || t.created_at || '');
   return isNaN(v) ? 0 : v;
 }
 /* tenggat paling dekat (termasuk yang sudah lewat) di atas; tanpa tenggat di bawah.
@@ -798,7 +876,7 @@ function renderBoard() {
   const p = profileOf(state.selectedId) || state.me;
   const editable = canEdit(p.id);
   const own = p.id === state.me.id;
-  const wl = workload(p.id);
+  const cp = capaian(p.id);
   const today = todayStr();
   const mine = state.tasks.filter(t => t.owner_id === p.id);
 
@@ -841,8 +919,8 @@ function renderBoard() {
       <div class="who">${avatar(p, 'lg')}
         <div><h2>${own ? 'Papan kerja saya' : 'Papan kerja ' + esc(p.full_name)}</h2><p>${esc(p.job_title || 'Anggota tim')}</p></div></div>
       <div class="load-box">
-        <div class="glass">${glassSvg(wl)}</div>
-        <div><span class="chip load-${wl.level.k}">Beban ${wl.level.label.toLowerCase()}</span><small>${wl.count} tugas belum selesai</small></div>
+        ${cupHtml(p, cp)}
+        <div><p class="poin">${cupTeks(cp)}</p><small>${cp.pct >= 100 ? 'Cup penuh, mantap!' : `${angka(CONFIG.CUP_PENUH - cp.pts)} poin lagi sampai penuh`}</small></div>
       </div>
       ${editable ? `<button class="btn" data-action="new-task">Tambah tugas</button>` : ''}
     </div>
@@ -886,9 +964,8 @@ function renderBalance() {
     <section class="lane" data-owner="${p.id}" aria-label="Beban ${esc(p.full_name)}">
       <div class="lane-head">${avatar(p)}
         <div class="lane-name"><strong>${esc(p.full_name)}</strong><small>${esc(p.job_title || 'Anggota tim')}</small></div>
-        <div class="glass">${glassSvg(wl)}</div>
       </div>
-      <div class="lane-meta"><span class="chip load-${wl.level.k}">Beban ${wl.level.label.toLowerCase()}</span><small>${wl.count} tugas aktif</small></div>
+      <div class="lane-meta"><span class="chip load-${wl.level.k}">${wl.level.label}</span><small>${angka(wl.pts)} poin, ${wl.count} tugas aktif</small></div>
       <div class="cards">${cards}</div>
     </section>`;
   }).join('');
@@ -992,7 +1069,7 @@ function openTaskModal(task, ownerId) {
         <div class="field"><label for="f-deadline">Tenggat</label>
           <input id="f-deadline" type="date" value="${esc(t.deadline || '')}" ${dis}></div>
       </div>
-      <p class="field"><small>Bobot dipakai untuk menghitung beban kerja di gelas susu.</small></p>
+      <p class="field"><small>Poin mengisi cup pemilik tugas setelah tugas ini selesai.</small></p>
       <div class="field"><span class="lbl" id="lbl-collab">Berkolaborasi dengan (opsional)</span>
         <div class="checks" role="group" aria-labelledby="lbl-collab">${collabChecks(collabsOf(t), targetOwner, ro)}</div>
         <small>Pilih rekan yang ikut membantu tugas ini, supaya CEO dan tim tahu siapa saja yang berkontribusi.</small></div>
@@ -1052,17 +1129,21 @@ async function deleteTask(id) {
 async function setStatus(id, to) {
   const t = state.tasks.find(x => x.id === id);
   if (!t || t.status === to || !canMove(t)) return;
-  const prev = t.status, prevUpd = t.updated_at;
+  const prev = t.status, prevUpd = t.updated_at, prevDone = t.done_at;
   const viaKolab = !canEdit(t.owner_id);            // rekan kolaborasi: hanya status, lewat fungsi database
-  t.status = to; t.updated_at = new Date().toISOString(); renderMain();   // waktu diperbarui agar langsung naik ke atas di Done
+  t.status = to; t.updated_at = new Date().toISOString(); t.done_at = to === 'done' ? t.updated_at : null; renderMain();   // waktu diperbarui agar langsung naik ke atas di Done
   const { data, error } = viaKolab
     ? await sb.rpc('ubah_status_tugas', { p_id: id, p_status: to })
     : await sb.from('tasks').update({ status: to }).eq('id', id).select('id');
   if (error || !data || (!viaKolab && !data.length)) {
-    t.status = prev; t.updated_at = prevUpd; renderMain();
+    t.status = prev; t.updated_at = prevUpd; t.done_at = prevDone; renderMain();
     const belumSql = viaKolab && error && /ubah_status_tugas/.test(error.message || '');
     toast('Status belum berubah. ' + (belumSql ? 'Jalankan supabase-upgrade-9.sql dulu.' : error ? error.message : 'Kamu tidak punya izin.'), 'error');
     return;
+  }
+  if (!viaKolab && to === 'done') {
+    const o = profileOf(t.owner_id), c = capaian(t.owner_id);
+    toast(`Selesai, +${CONFIG.WEIGHT_POINTS[t.weight] || 1} poin. Cup ${o && o.id !== state.me.id ? firstName(o.full_name) : 'kamu'} ${c.pct >= 100 ? 'penuh!' : angka(c.pts) + ' dari ' + CONFIG.CUP_PENUH + '.'}`);
   }
   if (viaKolab) {
     const o = profileOf(t.owner_id);

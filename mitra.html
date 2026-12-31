@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard PNDI · Dopamilk</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧋</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if (self !== top) document.documentElement.classList.add("bingkai");
+try { if (self !== parent && /program\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("dalam-program"); } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <style>
+  @font-face{font-family:Figtree; src:url(font/figtree.woff2) format("woff2"); font-weight:400 650; font-display:swap}
 :root{
-  --navy:#17275E; --navy-2:#223784; --orange:#F5A524; --orange-dk:#D98A0E;
-  --cream:#FBF3E7; --card:#FFFFFF; --line:#E9DFCF; --ink:#1D2333; --ink-soft:#6B6F85;
-  --ok:#1E8E5A; --ok-bg:#E7F6EE; --warn:#C8780A; --warn-bg:#FBEEDA; --bad:#C2403A; --bad-bg:#FBEAE8;
-  --radius:14px; --shadow:0 1px 2px rgba(23,39,94,.06), 0 8px 24px -12px rgba(23,39,94,.18);
+  --navy:#141B3C; --navy-2:#0A2A99; --orange:#FAB400; --orange-dk:#8A5800; --blue:#0B34BD; --blue-wash:#EAF0FF;
+  --cream:#F5F7FB; --card:#FFFFFF; --line:#E1E5EF; --line-2:#C9D1E4; --ink:#141B3C; --ink-soft:#5A6380;
+  --ok:#17855B; --ok-bg:#E1F5EC; --warn:#7A4D00; --warn-bg:#FFF1CC; --bad:#C0352E; --bad-bg:#FDE7E5;
+  --radius:12px; --shadow:none;
   color-scheme: light;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.5}
-h1,h2,h3,.brand{font-family:Poppins,system-ui,sans-serif}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.5}
+h1,h2,h3,.brand{font-family:Figtree,system-ui,sans-serif}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit}
 img{max-width:100%}
@@ -35,7 +35,7 @@ img{max-width:100%}
 .login-card p.sub{color:var(--ink-soft);font-size:14px;margin:0 0 26px}
 .field{text-align:left;margin-bottom:16px}
 .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--navy)}
-.field input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#FFFDF9}
+.field input{width:100%;padding:11px 13px;border:1px solid var(--line-2);border-radius:10px;font-size:15px;background:#fff}
 .field input:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--orange)}
 .btn-primary{width:100%;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;margin-top:6px}
 .btn-primary:hover{background:var(--navy-2)}
@@ -66,7 +66,7 @@ main{padding:20px;max-width:1180px;margin:0 auto}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
 .tile .lab{font-size:12.5px;color:var(--ink-soft)}
-.tile .num{font-family:Poppins;font-weight:600;font-size:26px;color:var(--navy);margin:4px 0}
+.tile .num{font-weight:600;font-size:26px;color:var(--navy);margin:4px 0}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
 .card h2{font-size:15px;margin:0 0 4px;color:var(--navy)}
@@ -80,34 +80,34 @@ main{padding:20px;max-width:1180px;margin:0 auto}
 
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+.chip{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;color:var(--ink)}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-select,input[type=search],input.cat{font-size:13px;padding:7px 11px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+select,input[type=search],input.cat{font-size:13px;padding:7px 11px;border:1px solid var(--line-2);border-radius:9px;background:#fff;color:var(--ink)}
 input[type=search]{min-width:200px;flex:1}
 input.cat{width:100%;min-width:9rem}
 
 .tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:68vh}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{position:sticky;top:0;background:#FBF3E7;text-align:left;font-weight:700;padding:9px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap;color:var(--navy)}
+th{position:sticky;top:0;background:#fff;text-align:left;font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;color:var(--navy)}
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.nm{font-weight:600;min-width:10rem}
-tr:hover td{background:#FFFBF4}
+tr:hover td{background:#F5F7FB}
 .hide-sm{display:table-cell}
 @media (max-width:760px){.hide-sm{display:none}}
 
-.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;border:1.5px solid currentColor}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid currentColor}
 select.st{font-size:12.5px;padding:4px 8px;border-radius:999px;border-width:1.5px;font-weight:600}
 select.st.s-belum{border-color:var(--line);color:var(--ink-soft)}
 select.st.s-sudah{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
 select.st.s-tertarik{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
 select.st.s-menolak{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
-.when{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:2px}
+.when{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px}
 
-a.wa{display:inline-block;text-decoration:none;color:var(--ok);border:1.5px solid currentColor;border-radius:999px;padding:4px 12px;margin-right:6px;font-weight:600;font-size:12.5px}
-button.cp{font-size:12.5px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:4px 11px}
+a.wa{display:inline-block;text-decoration:none;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:4px 12px;margin-right:6px;font-weight:600;font-size:12.5px}
+button.cp{font-size:12.5px;border:1px solid var(--line-2);background:#fff;color:var(--ink);border-radius:999px;padding:4px 11px}
 .acts{white-space:nowrap}
 
-textarea#tpl{width:100%;min-height:9rem;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;line-height:1.55;resize:vertical;background:#FFFDF9}
+textarea#tpl{width:100%;min-height:9rem;padding:12px;border:1px solid var(--line-2);border-radius:10px;font-size:14px;line-height:1.55;resize:vertical;background:#fff}
 code{font-size:12.5px;background:var(--cream);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 
 .sk-head{font-size:15px;font-weight:700;color:var(--navy);margin:22px 0 10px}
@@ -115,8 +115,8 @@ code{font-size:12.5px;background:var(--cream);border:1px solid var(--line);borde
 .sk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-bottom:6px}
 .sk h3{font-size:14px;margin:0 0 3px}
 .sk .kapan{font-size:12px;color:var(--ink-soft);margin:0 0 8px}
-pre.skrip{white-space:pre-wrap;word-wrap:break-word;font-family:Inter;font-size:13px;line-height:1.55;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px}
-button.salin{font-size:12.5px;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:5px 13px;font-weight:600}
+pre.skrip{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;font-size:13px;line-height:1.55;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px}
+button.salin{font-size:12.5px;border:1px solid var(--line-2);background:#fff;color:var(--navy);border-radius:999px;padding:5px 13px;font-weight:600}
 button.salin.done{color:var(--ok);border-color:var(--ok)}
 
 .empty{color:var(--ink-soft);font-size:13px;padding:16px;text-align:center}
@@ -124,17 +124,17 @@ button.salin.done{color:var(--ok);border-color:var(--ok)}
 
 /* ---------- pesanan ---------- */
 .order-row{display:grid;grid-template-columns:1.1fr 1.5fr 64px 1fr 32px;gap:8px;margin-bottom:8px;align-items:center}
-.order-row input,.order-row select{width:100%;font-size:13px;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+.order-row input,.order-row select{width:100%;font-size:13px;padding:7px 9px;border:1px solid var(--line-2);border-radius:8px;background:#fff}
 @media (max-width:720px){.order-row{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "c d" "e e"}
   .order-row>:nth-child(1){grid-area:a}.order-row>:nth-child(2){grid-area:b}.order-row>:nth-child(3){grid-area:c}
   .order-row>:nth-child(4){grid-area:d}.order-row>:nth-child(5){grid-area:e;justify-self:end}}
-button.rm-row{background:none;border:1.5px solid var(--line);border-radius:8px;color:var(--bad);width:32px;height:32px;line-height:1}
-button.add-row{border:1.5px dashed var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--navy)}
-button.submit-order{background:var(--orange);color:#17275E;border:none;border-radius:10px;padding:10px 22px;font-weight:700;font-size:14px}
+button.rm-row{background:none;border:1px solid var(--line-2);border-radius:8px;color:var(--bad);width:32px;height:32px;line-height:1}
+button.add-row{border:1px dashed var(--line-2);background:#fff;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--navy)}
+button.submit-order{background:var(--orange);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-weight:700;font-size:14px}
 button.submit-order:disabled{opacity:.55}
 td.num{font-variant-numeric:tabular-nums;text-align:right}
 th.num{text-align:right}
-button.mini{font-size:12px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;margin-right:4px;color:var(--ink)}
+button.mini{font-size:12px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:4px 11px;margin-right:4px;color:var(--ink)}
 button.mini.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
 button.mini.ghost{color:var(--bad);border-color:var(--bad-bg)}
 .msg-ok{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:9px 12px;font-size:13px;margin-top:10px}
@@ -143,35 +143,59 @@ button.mini.ghost{color:var(--bad);border-color:var(--bad-bg)}
 .reward-bar i{display:block;height:100%;background:var(--ok)}
 
 /* ---------- penjualan ---------- */
-.seg{display:inline-flex;background:var(--cream);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg{display:inline-flex;background:var(--cream);border:1px solid var(--line-2);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:none;background:none;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:700;color:var(--ink-soft)}
 .seg button.on{background:var(--navy);color:#fff}
 .pj-form{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end}
 .pj-form .f{display:flex;flex-direction:column;gap:4px}
 .pj-form label{font-size:12px;font-weight:600;color:var(--navy)}
-.pj-form select,.pj-form input{width:100%;font-size:13px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff}
+.pj-form select,.pj-form input{width:100%;font-size:13px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff}
 .pj-form .f.wide{grid-column:span 2}
 .pj-form .f.w3{grid-column:span 3}
 @media (max-width:900px){.pj-form{grid-template-columns:repeat(2,1fr)}.pj-form .f.wide,.pj-form .f.w3{grid-column:span 2}}
-.pj-form select:disabled,.pj-form input:disabled{background:#F4EFE6;color:var(--ink-soft)}
+.pj-form select:disabled,.pj-form input:disabled{background:#EDF0F7;color:var(--ink-soft)}
 .pj-prev{font-size:13px;font-weight:600;color:var(--navy);background:var(--cream);border:1px dashed var(--line);border-radius:9px;padding:8px 10px;min-height:37px;display:flex;align-items:center}
 .pj-prev.err{color:var(--bad);background:var(--bad-bg);border-color:transparent}
-.chtag{display:inline-block;border-radius:7px;padding:2px 8px;font-size:11.5px;font-weight:700}
+.chtag{display:inline-block;border-radius:7px;padding:2px 8px;font-size:12.5px;font-weight:700}
 .chtag.outlet{background:#E7F0FB;color:#1C5DA6}
 .chtag.event{background:#F3E8FB;color:#7A2FB0}
 .chtag.mitra{background:var(--ok-bg);color:var(--ok)}
 .addch{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:4px}
 .addch .f{display:flex;flex-direction:column;gap:4px}
 .addch label{font-size:12px;font-weight:600;color:var(--navy)}
-.addch select,.addch input{font-size:13px;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff}
+.addch select,.addch input{font-size:13px;padding:7px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff}
 button.btn-sm{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:700}
-button.btn-sm.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+button.btn-sm.ghost{background:#fff;color:var(--navy);border:1px solid var(--line-2)}
 button.btn-sm:disabled{opacity:.55}
 header.top a.back{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:13px;text-decoration:none;white-space:nowrap}
 header.top a.back:hover{background:rgba(255,255,255,.22)}
 .chip.has-date{border-radius:14px;padding:4px 13px;text-align:center;line-height:1.25}
-.chip small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+.chip small{display:block;font-size:12px;font-weight:500;opacity:.75}
 .login-note a{color:var(--navy)}
+
+  /* ===== TAMPILAN 2027: biru hanya untuk yang bisa ditekan atau sedang dipilih, kuning untuk yang butuh perhatian, sisanya netral ===== */
+  body{font-variant-numeric:tabular-nums}
+  :focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  body{font-size:15px; font-weight:500} h1,h2,h3{font-weight:650; letter-spacing:-.01em}
+  .btn-primary{background:var(--blue); border-radius:8px} button.submit-order,button.btn-sm,button.mini.primary{background:var(--blue); border-color:var(--blue); color:#fff; border-radius:8px; font-weight:600} a.btn-sm{background:var(--blue); color:#fff; border-radius:8px; padding:9px 16px; font-size:14px; font-weight:600}
+  button.btn-sm.ghost,button.salin,button.cp,button.mini,button.add-row{background:#fff; color:var(--ink); border:1px solid var(--line-2); border-radius:7px; font-weight:600} button.mini.ghost{color:var(--bad)} a.wa{border-radius:7px; border-color:var(--line-2); color:var(--ok)}
+  header.top{background:#fff; color:var(--ink); padding:0 24px; min-height:52px; gap:12px; position:static}
+  header.top img{height:34px} .bingkai header.top img,.bingkai header.top a.back{display:none}
+  header.top .title{font-size:17px; font-weight:650} header.top .title small{display:none} header.top .sync{color:var(--ink-soft); font-size:13px} header.top .sync .dot{background:var(--ok)} header.top .sync.off .dot{background:var(--orange)}
+  header.top button.logout,header.top a.back{background:#fff; color:var(--ink); border:1px solid var(--line-2); border-radius:8px; padding:6px 13px; font-weight:600} header.top button.logout:hover,header.top a.back:hover{background:var(--cream)}
+  nav.tabs{position:sticky; top:0; z-index:10; background:#fff; padding:0 12px; gap:0; scrollbar-width:none} nav.tabs button{padding:0 12px; min-height:42px; font-weight:600; border-bottom:2px solid transparent} nav.tabs button.on{color:var(--blue); border-color:var(--blue)}
+  main{padding:18px 24px 56px; max-width:1240px}
+  .tiles{gap:0; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden} .tile{border:0; border-radius:0; box-shadow:1px 0 0 var(--line),0 1px 0 var(--line); padding:12px 16px} .tile .lab{font-size:13.5px} .tile .num{font-size:21px; font-weight:650; margin:1px 0 0; letter-spacing:-.015em}
+  .card{padding:16px} .card h2{font-size:16px} .card .sub{font-size:13.5px} .prog-bar{height:8px; border-radius:4px} .prog-legend{font-size:13px}
+  .chip{border-radius:8px; border-color:var(--line-2)} .chip.on{background:var(--blue-wash); border-color:var(--blue); color:var(--blue)} .chip.has-date{border-radius:8px}
+  .seg{background:#EDF0F7; border:0; border-radius:10px} .seg button{border-radius:8px; font-weight:600} .seg button.on{background:#fff; color:var(--blue); box-shadow:0 1px 2px rgba(20,27,60,.16)}
+  textarea#tpl{font-family:inherit; font-size:14.5px} .controls input[type=date],.card input[type=date]{font-size:14px; padding:6px 10px; border:1px solid var(--line-2); border-radius:9px; background:#fff; color:var(--ink)}
+  .pill,select.st{border-radius:6px; font-weight:600} .chtag{border-radius:6px; font-weight:600} .tbl-wrap{border-radius:10px} table{font-size:13.5px} th{color:var(--ink-soft); font-weight:600} td.nm{font-weight:600}
+  select,input[type=search],input.cat{font-size:14px} .pj-prev{background:var(--cream); border-style:solid; color:var(--ink)}
+  .login-card{border:1px solid var(--line); border-radius:14px} .login-card h1{color:var(--ink)} .field input:focus{outline:2px solid var(--blue); border-color:var(--blue)}
+  @media (max-width:760px){ header.top{padding:0 14px} main{padding:12px 14px 48px} nav.tabs{padding:0 4px} }
+  /* tampil di dalam menu Program: judul dan tombol Keluar sudah ada di sana */
+  .dalam-program header.top{display:none} nav.tabs .sync{margin-left:auto; align-self:center; white-space:nowrap; padding-left:12px}
 </style>
 </head>
 <body>
@@ -196,13 +220,13 @@ header.top a.back:hover{background:rgba(255,255,255,.22)}
 <div id="app" class="hidden">
   <header class="top">
     <img src="logo-dopamilk.png" alt="Dopamilk">
-    <div class="title">Dashboard PNDI<small id="hdr-sub">Admin Dopa</small></div>
+    <div class="title">PNDI<small id="hdr-sub">Admin Dopa</small></div>
     <span class="sync off" id="sync-badge"><span class="dot"></span><span id="sync-text">Menghubungkan…</span></span>
     <a class="back" href="index.html" id="btn-back">&larr; Dashboard Tim</a>
     <button class="logout" id="btn-logout">Keluar</button>
   </header>
 
-  <nav class="tabs">
+  <nav class="tabs" id="tab-pndi">
     <button data-tab="ringkasan" class="on">Ringkasan</button>
     <button data-tab="gel">Per gelombang</button>
     <button data-tab="unik">Kontak unik</button>
@@ -210,6 +234,7 @@ header.top a.back:hover{background:rgba(255,255,255,.22)}
     <button data-tab="pesanan">Pesanan harian</button>
     <button data-tab="penjualan">Riwayat penjualan</button>
   </nav>
+  <script>if (document.documentElement.classList.contains("dalam-program")) document.getElementById("tab-pndi").appendChild(document.getElementById("sync-badge"));</script>
 
   <main>
     <section class="panel on" data-panel="ringkasan">
@@ -226,7 +251,7 @@ header.top a.back:hover{background:rgba(255,255,255,.22)}
       </div>
       <div class="card">
         <h2>Musyrif/ah per gelombang</h2>
-        <p class="sub">Biru = putra, oranye = putri. Klik batang untuk menyaring tab "Per gelombang" ke gelombang itu.</p>
+        <p class="sub">Biru = putra, kuning = putri. Klik batang untuk menyaring tab "Per gelombang" ke gelombang itu.</p>
         <div id="chart-wrap" style="overflow:auto"></div>
       </div>
     </section>
@@ -498,7 +523,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const STATUS = ['Belum dihubungi','Sudah dihubungi','Tertarik','Menolak'];
 const ST_CLASS = {'Belum dihubungi':'s-belum','Sudah dihubungi':'s-sudah','Tertarik':'s-tertarik','Menolak':'s-menolak'};
-const ST_COLOR = {'Belum dihubungi':'#B9ADA0','Sudah dihubungi':'#F5A524','Tertarik':'#1E8E5A','Menolak':'#C2403A'};
+const ST_COLOR = {'Belum dihubungi':'#D3D9E8','Sudah dihubungi':'#FAB400','Tertarik':'#17855B','Menolak':'#C0352E'};
 const fmtN = (n) => new Intl.NumberFormat('id-ID').format(n);
 
 const HARGA_TIM = 6000;   /* harga privilege Tim Dopa (HPP) per cup, semua menu */
@@ -717,7 +742,7 @@ function renderChart(){
     const yPutra = baseY-hPutra;
     const yPutri = yPutra-hPutri;
     svg += `<g style="cursor:pointer" data-g="${g}">
-      <rect x="${x}" y="${yPutra}" width="${bw}" height="${hPutra}" fill="var(--navy)" rx="2"></rect>
+      <rect x="${x}" y="${yPutra}" width="${bw}" height="${hPutra}" fill="var(--blue)" rx="2"></rect>
       <rect x="${x}" y="${yPutri}" width="${bw}" height="${hPutri}" fill="var(--orange)" rx="2"></rect>
       <text x="${x+bw/2}" y="${yPutri-6}" text-anchor="middle" font-size="11" fill="var(--navy)" font-weight="700">${total}</text>
       <text x="${x+bw/2}" y="${svgH-14}" text-anchor="middle" font-size="11" fill="var(--ink-soft)">Gel ${g}</text>

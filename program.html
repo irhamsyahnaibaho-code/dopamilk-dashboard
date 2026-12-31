@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Program | Dopa</title>
+<link rel="icon" href="logo-dopamilk.png">
+<script>if (self !== top) document.documentElement.classList.add("bingkai");</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<style>
+  @font-face{font-family:Figtree; src:url(font/figtree.woff2) format("woff2"); font-weight:400 650; font-display:swap}
+  :root{
+    --blue:#0B34BD; --blue-ink:#0A2A99; --blue-wash:#EAF0FF; --blue-line:#E1E5EF; --line-2:#C9D1E4;
+    --yellow:#FAB400; --yellow-wash:#FFF4D1; --paper:#F5F7FB; --ink:#141B3C; --muted:#5A6380;
+    --ok:#17855B; --ok-wash:#E1F5EC; --warn:#7A4D00; --warn-wash:#FFF1CC; --bad:#C0352E; --bad-wash:#FDE7E5;
+    --head:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif; --body:var(--head);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font:500 15px/1.5 var(--body); font-variant-numeric:lining-nums}
+  h1,h2,h3{font-family:var(--head); font-weight:600; margin:0}
+  p{margin:0} button,input,select,textarea{font:inherit; color:inherit}
+  [hidden]{display:none!important}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--blue); background:var(--blue); color:#fff; font-weight:700; font-size:14px;
+       padding:8px 16px; border-radius:10px; cursor:pointer; text-decoration:none; min-height:40px}
+  .btn:hover{background:var(--blue-ink); border-color:var(--blue-ink)}
+  .btn.ghost{background:#fff; color:var(--blue)} .btn.ghost:hover{background:var(--blue-wash); border-color:var(--blue)}
+  .btn.yellow{background:var(--yellow); border-color:var(--yellow); color:var(--ink)}
+  .btn.danger{background:#fff; color:var(--bad); border-color:#E9B8B5} .btn.danger:hover{background:var(--bad-wash)}
+  .btn:disabled,.btn.mati{opacity:.45; cursor:not-allowed}
+  input,select,textarea{width:100%; border:1px solid var(--line-2); border-radius:10px; background:#fff; padding:8px 11px; font-weight:600; font-size:15px; min-height:40px}
+  textarea{resize:vertical; line-height:1.5; font-weight:500}
+  label.f{display:block; font-size:13px; font-weight:700; color:var(--muted)} label.f > *{margin-top:3px; color:var(--ink)}
+
+  .top{position:sticky; top:0; z-index:10; background:#fff; border-bottom:3px solid var(--yellow); display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; padding:9px 22px}
+  .top h1{font-size:22px; color:var(--blue); line-height:1.1} .top .judul{margin-right:auto}
+  .top .judul small{color:var(--muted); font-weight:600; font-size:12.5px}
+  .tabs{display:flex; gap:4px; background:var(--blue-wash); padding:4px; border-radius:999px}
+  .tabs button{border:0; background:none; cursor:pointer; padding:7px 18px; border-radius:999px; font-weight:700; font-size:14px; color:var(--blue-ink)}
+  .tabs button[aria-current=page]{background:var(--blue); color:#fff}
+  .aksi{display:flex; gap:8px}
+  .page{max-width:1280px; margin:0 auto; padding:16px 22px 70px}
+  .info{background:var(--yellow-wash); border-left:4px solid var(--yellow); padding:9px 14px; border-radius:0 10px 10px 0; font-weight:600; font-size:14px; margin-bottom:14px}
+
+  .saring{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .saring button{border:1px solid var(--line-2); background:#fff; border-radius:12px; padding:4px 9px; cursor:pointer; font-weight:700; font-size:12.5px; color:var(--muted); display:flex; align-items:baseline; gap:5px; white-space:nowrap}
+  .saring b{font:600 17px var(--head); color:var(--ink)}
+  .saring button[aria-pressed=true]{border-color:var(--blue); background:var(--blue-wash); color:var(--blue-ink)}
+  .saring .panas b{color:var(--bad)}
+  .cari{display:grid; grid-template-columns:minmax(180px,1fr) 190px 170px; gap:8px; margin-bottom:12px}
+  .target{display:flex; flex-wrap:wrap; gap:4px 22px; font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:12px}
+  .target b{color:var(--ink)}
+
+  .daftar{background:#fff; border:1px solid var(--line-2); border-radius:16px; overflow:hidden}
+  .brs{display:grid; grid-template-columns:minmax(0,2.1fr) 145px 130px 105px minmax(0,1.4fr) 104px; gap:4px 14px; align-items:center; padding:10px 16px; border-top:1px solid var(--blue-line); cursor:pointer}
+  .brs:first-child{border-top:0} .brs:hover{background:#FAFBFF}
+  .brs.kepala{cursor:default; background:var(--blue-wash); font-size:12.5px; font-weight:800; color:var(--blue-ink); padding:7px 16px}
+  .brs .nm strong{display:block; line-height:1.3; overflow-wrap:anywhere} .brs .nm small{color:var(--muted); font-weight:600; font-size:13px}
+  .brs .cat{font-size:13px; color:var(--muted); font-weight:600; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere}
+  .brs .pic,.brs .fu{font-size:13.5px; font-weight:700} .brs .btn{padding:5px 14px; min-height:36px} .brs .tb{text-align:right}
+  .fu.telat{color:var(--bad)} .fu.kini{color:var(--warn)} .fu.sepi,.pic.sepi{color:var(--muted); font-weight:600}
+  .kosong{padding:34px 18px; text-align:center; font-weight:600; color:var(--muted)}
+  .chip{display:inline-block; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap}
+  .s-belum{background:#EEF1FB; color:var(--muted)} .s-dikontak{background:var(--yellow-wash); color:var(--warn)} .s-merespons{background:var(--blue-wash); color:var(--blue-ink)}
+  .s-diskusi{background:#CFDCFF; color:var(--blue-ink)} .s-tester{background:var(--blue); color:#fff} .s-deal{background:var(--ok-wash); color:var(--ok)} .s-ditolak{background:var(--bad-wash); color:var(--bad)} .s-nanti{background:#fff; color:var(--muted); box-shadow:inset 0 0 0 1.5px var(--blue-line)}
+
+  .tirai{position:fixed; inset:0; z-index:40; background:rgba(16,26,69,.5); display:grid; place-items:center; padding:14px}
+  .kotak{background:#fff; border-radius:18px; width:min(1020px,100%); max-height:calc(100dvh - 28px); display:flex; flex-direction:column; overflow:hidden}
+  .kotak.kecil{width:min(620px,100%)} .kotak:focus{outline:none}
+  .kh{display:flex; gap:12px; align-items:flex-start; padding:13px 18px 11px; border-bottom:1px solid var(--blue-line)}
+  .kh > div{flex:1; min-width:0} .kh h2{font-size:20px; color:var(--blue); line-height:1.25; overflow-wrap:anywhere} .kh p{font-size:13.5px; color:var(--muted); font-weight:600; overflow-wrap:anywhere}
+  .x{flex:none; width:40px; height:40px; border-radius:50%; border:1px solid var(--line-2); background:#fff; color:var(--blue); font-weight:800; cursor:pointer}
+  .ki{overflow:auto; padding:14px 18px 18px; -webkit-overflow-scrolling:touch}
+  .dua{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:22px}
+  .dua h3,.blok h3{font-size:16.5px; margin-bottom:8px}
+  .isian{display:grid; gap:9px; align-content:start} .baris2{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .kirim{display:flex; flex-wrap:wrap; gap:8px} .kurang{color:var(--bad); font-weight:700; font-size:13.5px}
+  .bantu{font-size:13px; color:var(--muted); font-weight:600}
+  .pilih{display:flex; flex-wrap:wrap; gap:7px}
+  .pilih label{cursor:pointer} .pilih input{position:absolute; opacity:0; width:1px; min-height:0; height:1px; padding:0}
+  .pilih span{display:block; border:1px solid var(--line-2); border-radius:10px; padding:6px 12px; font-weight:700; font-size:13.5px}
+  .pilih input:checked + span{background:var(--blue); border-color:var(--blue); color:#fff} .pilih input:focus-visible + span{outline:3px solid var(--blue); outline-offset:2px}
+  .rw{border-top:1px solid var(--blue-line); padding:8px 0; font-size:13.5px} .rw b{font-weight:800} .rw small{color:var(--muted); font-weight:600} .rw p{overflow-wrap:anywhere; white-space:pre-line}
+  .kaki{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .pesan-err{background:var(--bad-wash); color:var(--bad); border-radius:10px; padding:9px 12px; font-weight:700; font-size:14px}
+
+  .tpl{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr)); gap:12px; margin-bottom:22px}
+  .blok{background:#fff; border:1px solid var(--line-2); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+  .blok h3{margin:0; line-height:1.3} .blok .isi{white-space:pre-line; font-size:14px; overflow-wrap:anywhere; flex:1} .blok mark{background:var(--yellow-wash); color:var(--warn); border-radius:4px; padding:0 3px; font-weight:700}
+  .grup{font-size:19px; color:var(--blue); margin:0 0 10px}
+
+  .tengah{min-height:100vh; display:grid; place-items:center; padding:22px}
+  .login{width:100%; max-width:400px; background:#fff; border:1px solid var(--line-2); border-top:6px solid var(--yellow); border-radius:20px; padding:26px; text-align:center; display:grid; gap:12px}
+  .login img{width:120px; margin:0 auto} .login h1{color:var(--blue); font-size:23px} .login label{text-align:left}
+  .toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:80; max-width:min(92vw,460px); background:var(--ink); color:#fff; padding:11px 18px; border-radius:12px; font-weight:700; font-size:14px}
+  .toast.error{background:var(--bad)}
+
+  @media (max-width:980px){
+    .brs{grid-template-columns:minmax(0,1fr) auto auto; gap:5px 12px} .brs.kepala{display:none}
+    .brs .nm{grid-column:1} .brs .st{grid-column:2} .brs .tb{grid-column:3; grid-row:1}
+    .brs .fu{grid-column:1; grid-row:2} .brs .pic{grid-column:2/4; grid-row:2; text-align:right} .brs .cat{grid-column:1/-1} .brs .cat:empty{display:none}
+  }
+  @media (max-width:760px){
+    .top{padding:9px 14px} .tabs{order:3; width:100%} .tabs button{flex:1}
+    .page{padding:12px 14px 70px}
+    .saring{flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 12px; padding:0 14px 4px}
+    .saring button{padding:7px 12px; font-size:13.5px}
+    .cari{grid-template-columns:1fr 1fr} .cari input{grid-column:1/-1}
+    .dua{grid-template-columns:1fr}
+    .tirai{padding:0; place-items:end stretch} .kotak,.kotak.kecil{width:100%; max-height:96dvh; border-radius:18px 18px 0 0}
+    .ki{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+    input,select,textarea{font-size:16px}
+  }
+  @media (max-width:520px){
+    .brs{grid-template-columns:minmax(0,1fr) auto} .brs .st{grid-column:1; grid-row:2} .brs .tb{grid-column:2; grid-row:1}
+    .brs .fu{grid-column:2; grid-row:2; text-align:right} .brs .pic{grid-column:1/-1; grid-row:3; text-align:left}
+  }
+
+  /* ===== TAMPILAN 2027: biru hanya untuk yang bisa ditekan atau sedang dipilih, kuning untuk yang butuh perhatian, sisanya netral ===== */
+  body{font-variant-numeric:tabular-nums}
+  :focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  h1,h2,h3{font-weight:650; letter-spacing:-.01em}
+  .btn{border-radius:8px; min-height:38px; padding:7px 15px; font-weight:600} .btn.ghost{color:var(--ink); border-color:var(--line-2)} .btn.ghost:hover{background:var(--paper); border-color:var(--line-2)} .btn.yellow{background:#fff; border-color:var(--line-2)}
+  input,select,textarea{border-radius:8px; font-weight:500} label.f{color:var(--ink); font-weight:600}
+  .top{padding:0 24px; min-height:56px; gap:0 26px; flex-wrap:nowrap; border-bottom:1px solid var(--blue-line)} .top .judul{margin:0} .top h1{font-size:17px; color:var(--ink)} .top .judul small{display:none}
+  .tabs{align-self:stretch; background:none; padding:0; border-radius:0; gap:0; margin-right:auto} .tabs button{border-radius:0; padding:0 12px; min-height:56px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent}
+  .tabs button[aria-current=page]{background:none; color:var(--blue); border-color:var(--blue)} .tabs button:focus-visible{outline-offset:-3px}
+  .page{padding:16px 24px 60px} .info{background:#FFF6DE; border:1px solid #F0D48A; border-radius:8px; font-weight:500; color:#5C3B00; padding:8px 13px}
+  /* saringan status: satu papan bergaris, angka di atas nama */
+  .saring{gap:0; background:#fff; border:1px solid var(--blue-line); border-radius:12px; overflow:hidden; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+  .saring button{flex:1 1 auto; flex-direction:column; align-items:flex-start; gap:0; border:0; border-radius:0; box-shadow:1px 0 0 var(--blue-line); background:none; padding:8px 12px; font-weight:500; font-size:13px}
+  .saring b{font-size:18px; font-weight:650; line-height:1.25} .saring button:hover{background:var(--paper)}
+  .saring button[aria-pressed=true]{background:var(--blue-wash); color:var(--blue)} .saring button[aria-pressed=true] b{color:var(--blue)} .saring .panas b{color:var(--bad)}
+  .target{font-weight:500} .target b{font-weight:600}
+  .daftar{border-color:var(--blue-line); border-radius:12px} .brs{padding:9px 16px} .brs:hover{background:var(--paper)} .brs.kepala{background:none; color:var(--muted); font-weight:600; font-size:13px; padding:8px 16px}
+  .brs .nm strong{font-weight:600} .brs .nm small,.brs .cat{font-weight:500} .brs .pic,.brs .fu{font-weight:600} .fu.sepi,.pic.sepi{font-weight:500}
+  .chip{border-radius:6px; padding:2px 8px; font-weight:600} .s-belum{background:#EDF0F7} .s-dikontak{background:#EDF0F7; color:var(--ink)} .s-diskusi{background:var(--blue-wash); color:var(--blue)} .s-tester{background:var(--blue-wash); color:var(--blue)}
+  .kotak{border-radius:14px} .kh h2{font-size:18px; color:var(--ink)} .kh p{font-weight:500} .x{border-radius:8px; width:36px; height:36px; color:var(--ink)} .tirai{background:rgba(20,27,60,.45)}
+  .dua h3,.blok h3{font-size:15.5px} .bantu,.rw small{font-weight:500} .rw b{font-weight:600} .kurang{font-weight:600}
+  .pilih span{border-radius:8px; font-weight:600} .pilih input:checked + span{background:var(--blue-wash); color:var(--blue)}
+  .blok{border-color:var(--blue-line); border-radius:12px} .blok mark{font-weight:600} .grup{font-size:16.5px; color:var(--ink)}
+  .login{border:1px solid var(--blue-line); border-radius:14px} .login img{width:104px} .login h1{color:var(--ink); font-size:20px} .toast{border-radius:10px; font-weight:500}
+  @media (max-width:760px){
+    .top{flex-wrap:wrap; padding:0 14px; gap:0 10px} .top .judul{margin-right:auto; min-height:50px; display:flex; align-items:center} .tabs{margin:0 -14px; width:calc(100% + 28px); padding:0 4px; border-top:1px solid var(--blue-line)} .tabs button{flex:none; min-height:42px}
+    .page{padding:12px 14px 56px} .saring{margin:0 0 12px; padding:0} .saring button{flex:none; padding:8px 13px; font-size:13px}
+  }
+
+  /* ===== Program ===== */
+  #app{height:100dvh; display:flex; flex-direction:column} .tengah{min-height:100%} body{overflow:hidden}
+  .top{position:static; flex:none} .tabs{overflow-x:auto; scrollbar-width:none; min-width:0} .tabs button{white-space:nowrap; flex:none}
+  .gulir{flex:1; min-height:0; overflow:auto} #pndi{flex:1; min-height:0; width:100%; border:0; display:block}
+  .kp{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:14px} .kp > div{margin-right:auto} .kp h2{font-size:22px; letter-spacing:-.015em; line-height:1.25} .kp p{color:var(--muted)}
+  .angka{display:flex; flex-wrap:wrap; background:#fff; border:1px solid var(--blue-line); border-radius:12px; overflow:hidden; margin-bottom:18px}
+  .angka > div{flex:1 1 150px; padding:11px 16px; box-shadow:1px 0 0 var(--blue-line),0 1px 0 var(--blue-line)} .angka span,.angka small{display:block; font-size:13.5px; color:var(--muted)} .angka b{font-size:21px; font-weight:650; letter-spacing:-.015em; line-height:1.3}
+  .kolom{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start} .kolom.satu{grid-template-columns:minmax(0,1fr)}
+  .jd{display:flex; align-items:center; gap:10px; min-height:38px; margin-bottom:8px} .jd h3{font-size:16.5px; margin-right:auto}
+  .bar{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 14px; padding:12px 16px; border-top:1px solid var(--blue-line); align-items:center} .bar:first-child{border-top:0}
+  .bar strong{font-weight:600; overflow-wrap:anywhere} .bar p{font-size:14px; color:var(--muted); overflow-wrap:anywhere} .bar p b{color:var(--ink); font-weight:600} .bar .kn{display:flex; gap:8px; align-items:center; justify-content:flex-end; flex-wrap:wrap}
+  .bar .btn{min-height:34px; padding:5px 12px; font-size:13.5px}
+  .prg{display:grid; grid-template-columns:minmax(0,1.5fr) 110px 150px minmax(0,1.3fr) auto; gap:4px 16px; align-items:center; padding:13px 16px; border-top:1px solid var(--blue-line); cursor:pointer} .prg:first-child{border-top:0} .prg:hover{background:var(--paper)}
+  .prg strong{font-size:16.5px; font-weight:650} .prg small{display:block; color:var(--muted); font-size:13.5px} .prg .n b{font-weight:600}
+  .prg.pasif{opacity:.6}
+  .tg{display:grid; grid-template-columns:50px minmax(0,1fr) auto; gap:4px 12px} .hr{text-align:center; line-height:1.15} .hr b{display:block; font-size:19px; font-weight:650} .hr span{font-size:12.5px; color:var(--muted)} .hr.lewat b{color:var(--bad)}
+  .a-rencana{background:#EDF0F7; color:var(--ink)} .a-siap{background:var(--blue-wash); color:var(--blue)} .a-selesai{background:var(--ok-wash); color:var(--ok)} .a-batal{background:#EDF0F7; color:var(--muted)}
+  .c-calon{background:#EDF0F7; color:var(--ink)} .c-jalan{background:var(--ok-wash); color:var(--ok)} .c-selesai,.c-berhenti{background:#EDF0F7; color:var(--muted)}
+  .cek{display:flex; align-items:center; gap:10px; font-weight:600} .cek input{width:20px; min-height:20px}
+  .lain{margin-top:10px}
+  @media (max-width:980px){ .kolom{grid-template-columns:minmax(0,1fr)} .prg{grid-template-columns:minmax(0,1fr) auto} .prg > :nth-child(1){grid-column:1} .prg > :nth-child(2){grid-column:1; grid-row:2} .prg > :nth-child(3){grid-column:1; grid-row:3} .prg > :nth-child(4){grid-column:1; grid-row:4} .prg > :nth-child(5){grid-column:2; grid-row:1/5} .prg small.l{display:inline} }
+  @media (max-width:760px){ .top .aksi .btn{min-height:36px} .angka > div{flex-basis:44%; padding:9px 14px} .kp > div{flex-basis:100%} .bar.tg{grid-template-columns:46px minmax(0,1fr)} .bar.tg .kn{grid-column:2; justify-content:flex-start} }
+</style>
+</head>
+<body>
+<div id="app"><div class="tengah"><p>Memuat...</p></div></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+'use strict';
+/* Program: satu pintu untuk semua program Dopa. Data ada di tabel prog_* (Supabase Dashboard Tim Dopa).
+   Penjualan tetap dicatat di Kasir; halaman ini hanya membaca angkanya. */
+const sb = supabase.createClient('https://yrueytrwccntexeodjin.supabase.co', 'sb_publishable_KpMduxEIEpJfG3pxqbUzuQ_XZub2pps');
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+
+/* Database Kasir, hanya dibaca. Memakai login Kasir yang sudah ada di browser ini. */
+const kasir = supabase.createClient('https://lmanfilexprnrhdxbucn.supabase.co', 'sb_publishable_C4pu8ZSQfwRZat_44oI79Q_LCTK78sk');
+const JENIS = { klien: 'Punya klien (nikahan, sekolah, acara)', berbagi: 'Berbagi (jadwal, penerima, donatur)' };
+const SK = { calon: 'Calon', jalan: 'Berjalan', selesai: 'Selesai', berhenti: 'Berhenti' };
+const SA = { rencana: 'Rencana', siap: 'Siap jalan', selesai: 'Selesai', batal: 'Batal' };
+const GRATIS = ['fitri', 'musyrif', 'marketing'];
+
+const S = { me: null, ceo: false, profil: [], program: [], klien: [], agenda: [], jual: {}, kasirOk: null, tab: 'semua', arsip: false };
+
+/* ---------- tanggal (selalu tanggal lokal, bukan UTC) ---------- */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const kini = () => ymd(new Date());
+const plus = (n, dari) => { const d = dari ? new Date(dari + 'T12:00:00') : new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const selisih = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5);
+const tgl = s => { const d = new Date(s + 'T12:00:00'), o = { day: 'numeric', month: 'short' }; if (s.slice(0, 4) !== kini().slice(0, 4)) o.year = 'numeric'; return d.toLocaleDateString('id-ID', o); };
+
+function toast(m, err) {
+  $('#toast').innerHTML = `<div class="toast ${err ? 'error' : ''}">${esc(m)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { $('#toast').innerHTML = ''; }, err ? 6000 : 3000);
+}
+
+const namaPic = id => { const p = S.profil.find(x => x.id === id); return p ? p.full_name : ''; };
+
+const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID'), jam = t => t ? t.slice(0, 5).replace(':', '.') : '';
+const bulan = (n = 0) => { const d = new Date(); return ymd(new Date(d.getFullYear(), d.getMonth() + n, 1)).slice(0, 7); };
+const prog = id => S.program.find(p => p.id === id);
+const klienDari = id => S.klien.filter(k => k.program_id === id), agendaDari = id => S.agenda.filter(a => a.program_id === id);
+const terbuka = a => a.status === 'rencana' || a.status === 'siap';
+const urutAgenda = l => [...l.filter(terbuka).sort((a, b) => (a.tanggal + (a.jam || '')).localeCompare(b.tanggal + (b.jam || ''))), ...l.filter(a => !terbuka(a)).sort((a, b) => b.tanggal.localeCompare(a.tanggal))];
+
+/* ---------- masuk ---------- */
+function layarLogin(err) {
+  tutup();
+  $('#app').innerHTML = `<div class="tengah"><form class="login" id="login"><img src="logo-dopamilk.png" alt="Dopamilk"><h1>Program Dopa</h1>
+    <p class="bantu">Masuk pakai akun Dashboard Tim Dopa.</p>${err ? `<p class="pesan-err" role="alert">${esc(err)}</p>` : ''}
+    <label class="f">Email<input type="email" id="em" autocomplete="username" required></label>
+    <label class="f">Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="btn">Masuk</button><p class="bantu">Lupa password? Hubungi Tim IT.</p></form></div>`;
+  $('#login').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('#login .btn'); b.disabled = true; b.textContent = 'Memeriksa...';
+    const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+    if (error) layarLogin(/invalid/i.test(error.message) ? 'Email atau password salah.' : 'Gagal masuk: ' + error.message); else masuk();
+  });
+}
+const layarPesan = (j, p) => { $('#app').innerHTML = `<div class="tengah"><div class="login"><img src="logo-dopamilk.png" alt="Dopamilk"><h1>${esc(j)}</h1><p>${esc(p)}</p><button class="btn ghost" data-a="ulang">Coba lagi</button></div></div>`; };
+
+
+let saluran = null;
+async function masuk() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return layarLogin();
+  const [adm, prof] = await Promise.all([sb.rpc('is_admin_dopa'), sb.from('profiles').select('*').order('sort_order')]);
+  if (adm.error || prof.error) return layarPesan('Belum bisa memuat', 'Periksa koneksi internet, lalu coba lagi.');
+  if (adm.data !== true) return layarPesan('Khusus tim Dopa', 'Akun ini belum punya akses ke halaman Program. Hubungi Tim IT.');
+  S.me = prof.data.find(p => p.id === data.session.user.id) || { id: data.session.user.id, full_name: '' };
+  S.ceo = !!S.me.is_ceo; S.profil = prof.data.filter(p => p.show_in_team !== false);
+  const e = await muat();
+  if (e) return layarPesan('Tabel program belum siap', 'Jalankan dulu file "supabase upgrade 12 program dan gelas.sql" di Supabase project Dashboard Tim Dopa. (' + e + ')');
+  const h = location.hash.slice(1); S.tab = prog(h) ? h : 'semua';
+  kerangka(); muatKasir();
+  if (saluran) sb.removeChannel(saluran);
+  let t; const ubah = () => { clearTimeout(t); t = setTimeout(async () => { if (!await muat()) gambar(); }, 400); };
+  saluran = sb.channel('program'); ['prog_program', 'prog_klien', 'prog_agenda'].forEach(x => saluran.on('postgres_changes', { event: '*', schema: 'public', table: x }, ubah)); saluran.subscribe();
+}
+async function semua(q) {
+  const out = [];
+  for (let a = 0; ; a += 1000) { const r = await q().range(a, a + 999); if (r.error) throw r.error; out.push(...r.data); if (r.data.length < 1000) return out; }
+}
+async function muat() {
+  try {
+    [S.program, S.klien, S.agenda] = await Promise.all([semua(() => sb.from('prog_program').select('*').order('urut').order('created_at')), semua(() => sb.from('prog_klien').select('*').order('created_at').order('id')), semua(() => sb.from('prog_agenda').select('*').order('tanggal').order('id'))]);
+    return '';
+  } catch (e) { return e.message || 'gagal'; }
+}
+/* Penjualan bulan ini dan bulan lalu dari Kasir. Sesi dicocokkan lewat kata di nama atau lokasinya. */
+async function muatKasir() {
+  const kata = S.klien.filter(k => k.kasir_kata);
+  if (!kata.length) { S.kasirOk = true; S.jual = {}; return gambar(); }
+  try {
+    const { data } = await kasir.auth.getSession();
+    if (!data.session) { S.kasirOk = false; return gambar(); }
+    const sesi = await semua(() => kasir.from('events').select('id,name,location,event_date').eq('deleted', false).gte('event_date', bulan(-1) + '-01').order('id'));
+    const milik = {};
+    sesi.forEach(e => { const n = ((e.name || '') + ' ' + (e.location || '')).toLowerCase(), k = kata.find(x => n.includes(x.kasir_kata.toLowerCase())); if (k) milik[e.id] = [k.id, e.event_date.slice(0, 7)]; });
+    const id = Object.keys(milik), jual = {}; kata.forEach(k => { jual[k.id] = {}; });
+    for (let a = 0; a < id.length; a += 50) {
+      const it = await semua(() => kasir.from('order_items').select('id,event_id,price,tipe').in('event_id', id.slice(a, a + 50)).eq('voided', false).order('id'));
+      it.forEach(x => { if (GRATIS.includes(x.tipe)) return; const [k, b] = milik[x.event_id], j = jual[k][b] || (jual[k][b] = { cup: 0, omzet: 0 }); j.cup++; j.omzet += Number(x.price) || 0; });
+    }
+    S.jual = jual; S.kasirOk = true;
+  } catch (e) { S.kasirOk = false; }
+  gambar();
+}
+const jualKlien = (k, b) => (S.jual[k.id] || {})[b] || { cup: 0, omzet: 0 };
+const jumlahJual = (l, b) => l.reduce((t, k) => { const j = jualKlien(k, b); return { cup: t.cup + j.cup, omzet: t.omzet + j.omzet }; }, { cup: 0, omzet: 0 });
+
+/* ---------- kerangka ---------- */
+function kerangka() {
+  $('#app').innerHTML = `<header class="top"><div class="judul"><h1>Program</h1></div><nav class="tabs" id="tabs" aria-label="Program"></nav><div class="aksi"><button class="btn ghost" data-a="keluar">Keluar</button></div></header>
+    <div class="gulir" id="gulir"><main class="page" id="isi"></main></div>`;
+  gambar();
+}
+function gambar() {
+  if (!S.me || !$('#tabs')) return;
+  if (S.tab !== 'semua' && !prog(S.tab)) S.tab = 'semua';
+  const lama = $('#tabs').scrollLeft;
+  $('#tabs').innerHTML = [{ id: 'semua', nama: 'Semua' }, ...S.program.filter(p => p.aktif || p.id === S.tab)].map(p => `<button data-a="tab" data-v="${esc(p.id)}" ${p.id === S.tab ? 'aria-current="page"' : ''}>${esc(p.nama)}</button>`).join('');
+  $('#tabs').scrollLeft = lama;
+  const p = prog(S.tab), pndi = p && p.jenis === 'pndi';
+  /* PNDI memakai halamannya sendiri (mitra.html), dimuat sekali lalu dibiarkan hidup */
+  if (pndi && !$('#pndi')) { const f = document.createElement('iframe'); f.id = 'pndi'; f.title = p.nama; f.allow = 'clipboard-write'; f.src = 'mitra.html?t=' + Date.now(); $('#app').appendChild(f); }
+  if ($('#pndi')) $('#pndi').hidden = !pndi;
+  $('#gulir').hidden = !!pndi;
+  if (!pndi) $('#isi').innerHTML = p ? halProgram(p) : halSemua();
+}
+function pindah(id) {
+  S.tab = id; gambar(); $('#gulir').scrollTop = 0;
+  const b = $('#tabs [aria-current]'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  history.replaceState(null, '', '#' + id);
+}
+
+/* ---------- semua program ---------- */
+function halSemua() {
+  const b = bulan(), dekat = urutAgenda(S.agenda).filter(terbuka).slice(0, 6), arsip = S.program.filter(p => !p.aktif).length;
+  return `<div class="kp"><div><h2>Program Dopa yang berjalan</h2><p>Pilih program untuk melihat klien dan jadwalnya. Penjualan tetap dicatat di Kasir.</p></div><button class="btn" data-a="programbaru">Tambah program</button></div>
+    <div class="daftar">${S.program.filter(p => p.aktif || S.arsip).map(p => {
+      const kl = klienDari(p.id), jalan = kl.filter(k => k.status === 'jalan').length, ag = urutAgenda(agendaDari(p.id)).filter(terbuka)[0], j = jumlahJual(kl, b), bagi = agendaDari(p.id).filter(a => a.status === 'selesai' && a.tanggal.startsWith(b)).reduce((t, a) => t + (a.cup || 0), 0);
+      const c = p.jenis === 'pndi' ? ['', ''] : p.jenis === 'berbagi' ? [`<b>${agendaDari(p.id).filter(a => a.status === 'selesai').length}</b> kali berbagi`, `<b>${bagi}</b> cup dibagikan bulan ini`] : [`<b>${jalan}</b> klien jalan`, kl.some(k => k.kasir_kata) ? (S.kasirOk ? `<b>${j.cup}</b> cup bulan ini` : S.kasirOk === null ? 'Memuat...' : 'Belum login Kasir') : ''];
+      return `<div class="prg ${p.aktif ? '' : 'pasif'}" data-a="tab" data-v="${esc(p.id)}"><div><strong>${esc(p.nama)}</strong><small>${esc(p.ket)}</small></div><div class="n">${c[0]}</div><div class="n">${c[1]}</div><div class="n">${ag ? `${tgl(ag.tanggal)}: ${esc(ag.judul)}` : p.jenis === 'pndi' ? 'Kontak, pesanan, dan reward' : '<small>Belum ada jadwal</small>'}</div><div><button class="btn ghost" data-a="tab" data-v="${esc(p.id)}" aria-label="Buka ${esc(p.nama)}">Buka</button></div></div>`;
+    }).join('')}</div>
+    ${arsip ? `<button class="btn ghost lain" data-a="arsip">${S.arsip ? 'Sembunyikan' : 'Tampilkan'} ${arsip} program yang tidak aktif</button>` : ''}
+    <div class="jd" style="margin-top:22px"><h3>Jadwal terdekat</h3></div>${dekat.length ? `<div class="daftar">${dekat.map(a => barisAgenda(a, true)).join('')}</div>` : '<div class="daftar"><p class="kosong">Belum ada jadwal. Buka salah satu program, lalu klik Tambah jadwal.</p></div>'}`;
+}
+
+/* ---------- satu program ---------- */
+function halProgram(p) {
+  const ag = urutAgenda(agendaDari(p.id)), kl = klienDari(p.id), b = bulan(), bl = bulan(-1), bagi = p.jenis === 'berbagi', selesai = ag.filter(a => a.status === 'selesai');
+  const kotak = (l, v, k = '') => `<div><span>${l}</span><b>${v}</b>${k ? `<small>${k}</small>` : ''}</div>`;
+  const j = jumlahJual(kl, b), jl = jumlahJual(kl, bl), adaKasir = kl.some(k => k.kasir_kata), cup = l => l.reduce((t, a) => t + (a.cup || 0), 0), rencana = ag.filter(terbuka);
+  const angka = bagi
+    ? kotak('Sudah berbagi', selesai.length + ' kali') + kotak('Cup dibagikan bulan ini', cup(selesai.filter(a => a.tanggal.startsWith(b)))) + kotak('Total cup dibagikan', cup(selesai)) + kotak('Jadwal berikutnya', rencana[0] ? tgl(rencana[0].tanggal) : '-')
+    : kotak('Klien berjalan', kl.filter(k => k.status === 'jalan').length, kl.length + ' klien tercatat') + kotak('Jadwal belum selesai', rencana.length, rencana[0] ? 'Terdekat ' + tgl(rencana[0].tanggal) : '')
+      + (adaKasir && S.kasirOk ? kotak('Cup terjual bulan ini', j.cup, 'Bulan lalu ' + jl.cup) + kotak('Omzet bulan ini', rp(j.omzet), 'Bulan lalu ' + rp(jl.omzet)) : '');
+  const daftarAg = `<section><div class="jd"><h3>Jadwal</h3><button class="btn ${bagi ? '' : 'ghost'}" data-a="agendabaru">Tambah jadwal</button></div><div class="daftar">${ag.length ? ag.map(a => barisAgenda(a)).join('') : `<p class="kosong">${bagi ? 'Belum ada jadwal berbagi. Klik Tambah jadwal untuk mulai.' : 'Belum ada jadwal acara atau kunjungan.'}</p>`}</div></section>`;
+  return `<div class="kp"><div><h2>${esc(p.nama)}</h2><p>${esc(p.ket)}</p></div><button class="btn ghost" data-a="programubah">Ubah program</button></div>
+    ${adaKasir && S.kasirOk === false ? '<p class="info">Angka penjualan belum bisa dibaca. Buka menu Kasir dan login dulu di perangkat ini, lalu klik Refresh.</p>' : ''}
+    <div class="angka">${angka}</div>
+    ${bagi ? `<p class="bantu" style="margin:-6px 0 14px">Cup yang dibagikan tetap dicatat di Kasir lewat tombol Privilege &amp; cup gratis, pilih Marketing, supaya stoknya terpotong.</p>` : ''}
+    <div class="kolom ${bagi ? 'satu' : ''}">${bagi ? '' : `<section><div class="jd"><h3>Klien</h3><button class="btn" data-a="klienbaru">Tambah klien</button></div><div class="daftar">${kl.length ? [...kl].sort((x, y) => Object.keys(SK).indexOf(x.status === 'jalan' ? 'calon' : x.status === 'calon' ? 'jalan' : x.status) - Object.keys(SK).indexOf(y.status === 'jalan' ? 'calon' : y.status === 'calon' ? 'jalan' : y.status) || x.nama.localeCompare(y.nama)).map(barisKlien).join('') : `<p class="kosong">${p.id === 'corner' ? 'Belum ada klien. Mitra yang Deal di menu Marketing otomatis masuk ke sini.' : 'Belum ada klien. Klik Tambah klien untuk mulai.'}</p>`}</div></section>`}${daftarAg}</div>`;
+}
+function barisKlien(k) {
+  const j = jualKlien(k, bulan()), l = jualKlien(k, bulan(-1)), kt = [k.narahubung, k.alamat].filter(Boolean).map(esc).join(', ');
+  return `<div class="bar"><div><strong>${esc(k.nama)}</strong> <span class="chip c-${k.status}">${SK[k.status]}</span>
+    ${kt ? `<p>${kt}</p>` : ''}${k.catatan ? `<p>${esc(k.catatan)}</p>` : ''}${k.kontak_id ? '<p>Dari Marketing</p>' : ''}
+    ${k.kasir_kata && S.kasirOk ? `<p><b>${j.cup} cup, ${rp(j.omzet)}</b> bulan ini. Bulan lalu ${l.cup} cup, ${rp(l.omzet)}.</p>` : ''}</div>
+    <div class="kn">${k.wa ? `<a class="btn ghost" href="https://wa.me/${esc(k.wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn ghost" data-a="klien" data-id="${k.id}" aria-label="Buka ${esc(k.nama)}">Buka</button></div></div>`;
+}
+function barisAgenda(a, dgProgram) {
+  const k = S.klien.find(x => x.id === a.klien_id), d = new Date(a.tanggal + 'T12:00:00'), lewat = terbuka(a) && a.tanggal < kini(), p = prog(a.program_id);
+  const info = [dgProgram && p && p.nama, k && k.nama, a.jam && jam(a.jam), a.lokasi, a.cup != null && a.cup + ' cup', namaPic(a.pic_id) && 'PIC ' + namaPic(a.pic_id)].filter(Boolean).map(esc).join(', ');
+  return `<div class="bar tg"><div class="hr ${lewat ? 'lewat' : ''}"><b>${d.getDate()}</b><span>${d.toLocaleDateString('id-ID', { month: 'short', ...(a.tanggal.slice(0, 4) !== kini().slice(0, 4) && { year: '2-digit' }) })}</span></div>
+    <div><strong>${esc(a.judul)}</strong> <span class="chip a-${a.status}">${SA[a.status]}</span>${lewat ? ' <span class="chip s-ditolak">Lewat, belum ditandai</span>' : ''}${info ? `<p>${info}</p>` : ''}${a.penerima ? `<p>Penerima: ${esc(a.penerima)}</p>` : ''}${a.donatur ? `<p>Donatur: ${esc(a.donatur)}</p>` : ''}${a.catatan ? `<p>${esc(a.catatan)}</p>` : ''}</div>
+    <div class="kn">${terbuka(a) && a.tanggal <= kini() ? `<button class="btn" data-a="selesai" data-id="${a.id}">Tandai selesai</button>` : ''}<button class="btn ghost" data-a="agenda" data-id="${a.id}" aria-label="Ubah ${esc(a.judul)}">Ubah</button></div></div>`;
+}
+
+/* ---------- jendela ---------- */
+function tutup() { $('#modal').innerHTML = ''; }
+function jendela(html, kecil) {
+  $('#toast').innerHTML = '';
+  $('#modal').innerHTML = `<div class="tirai"><div class="kotak ${kecil ? 'kecil' : ''}" role="dialog" aria-modal="true" aria-labelledby="mj" tabindex="-1">${html}</div></div>`;
+  document.body.style.overflow = 'hidden'; $('.kotak').focus({ preventScroll: true });
+}
+const kepala = (j, p) => `<div class="kh"><div><h2 id="mj">${esc(j)}</h2>${p || ''}</div><button class="x" data-a="tutup" aria-label="Tutup">✕</button></div>`;
+
+
+const opsi = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
+const opsiPic = v => S.profil.map(p => `<option value="${p.id}" ${p.id === v ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('');
+
+
+function rapikanWa(s) { let d = (s || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; }
+
+const g = id => $('#' + id).value.trim(), isian = (id, l, x, a = '') => `<label class="f">${l}<input id="${id}" value="${esc(x == null ? '' : x)}" ${a}></label>`;
+/* simpan satu baris, lalu perbarui layar dari jawaban database */
+async function simpan(tabel, daftar, d, id) {
+  const b = $('#fm button.btn'); b.disabled = true;
+  const r = id ? await sb.from(tabel).update(d).eq('id', id).select() : await sb.from(tabel).insert(d).select();
+  if (r.error || !r.data.length) { b.disabled = false; $('#fer').textContent = 'Belum tersimpan: ' + (r.error ? r.error.message : 'tidak ada izin.'); return null; }
+  const i = S[daftar].findIndex(x => x.id === r.data[0].id); if (i >= 0) S[daftar][i] = r.data[0]; else S[daftar].push(r.data[0]);
+  tutup(); gambar(); toast('Tersimpan.'); return r.data[0];
+}
+const form = (judul, isi, hapus) => jendela(kepala(judul) + `<div class="ki"><form class="isian" id="fm">${isi}<p class="kurang" id="fer" role="alert"></p><div class="kirim"><button class="btn">Simpan</button>${hapus || ''}</div></form></div>`, true);
+const salah = m => { $('#fer').textContent = m; };
+const pilihProgram = v => S.program.filter(p => p.jenis !== 'pndi' && (p.aktif || p.id === v)).map(p => `<option value="${esc(p.id)}" ${p.id === v ? 'selected' : ''}>${esc(p.nama)}</option>`).join('');
+
+function formKlien(k) {
+  const v = k || { program_id: S.tab, status: 'jalan' };
+  form(k ? k.nama : 'Tambah klien', `${isian('k1', 'Nama klien', v.nama, 'maxlength="120"')}
+    <div class="baris2"><label class="f">Program<select id="k2">${S.program.filter(p => p.jenis === 'klien' && (p.aktif || p.id === v.program_id)).map(p => `<option value="${esc(p.id)}" ${p.id === v.program_id ? 'selected' : ''}>${esc(p.nama)}</option>`).join('')}</select></label><label class="f">Status<select id="k3">${opsi(SK, v.status)}</select></label></div>
+    <div class="baris2">${isian('k4', 'Nama orangnya', v.narahubung)}${isian('k5', 'WhatsApp', v.wa, 'type="tel" placeholder="08..."')}</div>${isian('k6', 'Alamat', v.alamat)}
+    ${isian('k7', 'Kata di nama sesi Kasir', v.kasir_kata, 'placeholder="contoh: salman" maxlength="40"')}<p class="bantu">Sesi Kasir yang nama atau lokasinya memuat kata ini dihitung sebagai penjualan klien ini. Kosongkan kalau tidak perlu.</p>
+    <label class="f">Catatan kesepakatan<textarea id="k8" rows="3">${esc(v.catatan || '')}</textarea></label>`, k && S.ceo ? `<button type="button" class="btn danger" data-a="hapusklien" data-id="${k.id}">Hapus</button>` : '');
+  let yakin = false;
+  $('#fm').addEventListener('submit', async e => {
+    e.preventDefault(); const wa = rapikanWa(g('k5')), kata = g('k7').toLowerCase();
+    if (!g('k1')) return salah('Nama klien wajib diisi.');
+    if (wa && !/^\d{8,16}$/.test(wa)) return salah('Nomor WhatsApp belum benar.');
+    if (kata && kata.length < 3) return salah('Kata untuk sesi Kasir minimal 3 huruf.');
+    const kembar = kata && S.klien.find(x => (!k || x.id !== k.id) && x.kasir_kata && (x.kasir_kata.toLowerCase().includes(kata) || kata.includes(x.kasir_kata.toLowerCase())));
+    if (kembar) return salah(`Kata itu bentrok dengan "${kembar.nama}". Pakai kata yang lebih khusus supaya penjualannya tidak tercampur.`);
+    if (!k && !yakin && S.klien.some(x => x.nama.toLowerCase() === g('k1').toLowerCase())) { yakin = true; return salah('Nama ini sudah ada. Klik Simpan lagi kalau memang berbeda.'); }
+    if (await simpan('prog_klien', 'klien', { nama: g('k1'), program_id: g('k2'), status: g('k3'), narahubung: g('k4') || null, wa: wa || null, alamat: g('k6') || null, kasir_kata: kata || null, catatan: g('k8') || null }, k && k.id)) muatKasir();
+  });
+}
+function formAgenda(a) {
+  const v = a || { program_id: S.tab, status: 'rencana', tanggal: '' }, bagi = prog(v.program_id).jenis === 'berbagi';
+  form(a ? 'Ubah jadwal' : 'Tambah jadwal', `${isian('a1', bagi ? 'Nama kegiatan' : 'Acara', v.judul, `maxlength="140" placeholder="${bagi ? 'Contoh: Jumat berkah pekan pertama' : 'Contoh: Resepsi 200 tamu'}"`)}
+    <div class="baris2">${isian('a2', 'Tanggal', v.tanggal, 'type="date"')}${isian('a3', 'Jam', (v.jam || '').slice(0, 5), 'type="time"')}</div>
+    <div class="baris2">${isian('a4', 'Jumlah cup', v.cup, 'type="number" min="0" step="1" inputmode="numeric"')}<label class="f">Status<select id="a5">${opsi(SA, v.status)}</select></label></div>
+    ${bagi ? isian('a6', 'Penerima', v.penerima, 'placeholder="Contoh: jamaah Masjid Ulil Albab"') + isian('a7', 'Donatur', v.donatur, 'placeholder="Kosongkan kalau dari Dopa"') : `<label class="f">Klien<select id="a8"><option value="">Belum ada</option>${klienDari(v.program_id).map(k => `<option value="${k.id}" ${k.id === v.klien_id ? 'selected' : ''}>${esc(k.nama)}</option>`).join('')}</select></label>`}
+    ${isian('a9', 'Lokasi', v.lokasi)}<label class="f">PIC (penanggung jawab)<select id="a10"><option value="">Belum ada</option>${opsiPic(v.pic_id)}</select></label><label class="f">Catatan<textarea id="a11" rows="2">${esc(v.catatan || '')}</textarea></label>`,
+    a && (S.ceo || a.created_by === S.me.id) ? `<button type="button" class="btn danger" data-a="hapusagenda" data-id="${a.id}">Hapus</button>` : '');
+  $('#fm').addEventListener('submit', e => {
+    e.preventDefault(); const c = g('a4');
+    if (!g('a1')) return salah('Nama kegiatan wajib diisi.');
+    if (!g('a2')) return salah('Tanggal wajib diisi.');
+    if (c && !/^\d{1,6}$/.test(c)) return salah('Jumlah cup harus angka bulat.');
+    simpan('prog_agenda', 'agenda', { program_id: v.program_id, judul: g('a1'), tanggal: g('a2'), jam: g('a3') || null, cup: c ? Number(c) : null, status: g('a5'), lokasi: g('a9') || null, pic_id: g('a10') || null, catatan: g('a11') || null, ...(bagi ? { penerima: g('a6') || null, donatur: g('a7') || null } : { klien_id: g('a8') || null }) }, a && a.id);
+  });
+}
+function formProgram(p) {
+  form(p ? 'Ubah program' : 'Tambah program', `${isian('p1', 'Nama program', p && p.nama, 'maxlength="40"')}${isian('p2', 'Keterangan singkat', p && p.ket, 'maxlength="80" placeholder="Contoh: Paket ulang tahun"')}
+    ${p ? `<label class="cek"><input type="checkbox" id="p4" ${p.aktif ? 'checked' : ''}> Program masih berjalan</label><p class="bantu">Kalau tidak dicentang, program disembunyikan. Datanya tetap tersimpan.</p>` : `<label class="f">Jenis<select id="p3">${opsi(JENIS, 'klien')}</select></label>`}`);
+  $('#fm').addEventListener('submit', async e => {
+    e.preventDefault(); if (!g('p1')) return salah('Nama program wajib diisi.');
+    if (S.program.some(x => (!p || x.id !== p.id) && x.nama.toLowerCase() === g('p1').toLowerCase())) return salah('Nama program ini sudah dipakai.');
+    const b = await simpan('prog_program', 'program', p ? { nama: g('p1'), ket: g('p2'), aktif: $('#p4').checked } : { nama: g('p1'), ket: g('p2'), jenis: g('p3') }, p && p.id);
+    if (b && !p) pindah(b.id);
+  });
+}
+function tanya(judul, teks, aksi, id) { jendela(kepala(judul) + `<div class="ki"><p>${teks}</p><div class="kaki"><button class="btn danger" data-a="${aksi}" data-id="${id}">Ya, hapus</button><button class="btn ghost" data-a="tutup">Batal</button></div></div>`, true); }
+async function hapus(tabel, daftar, id) {
+  const { data, error } = await sb.from(tabel).delete().eq('id', id).select();
+  if (error || !data.length) return toast('Belum terhapus. ' + (error ? error.message : 'Tidak ada izin.'), true);
+  S[daftar] = S[daftar].filter(x => x.id !== id); if (daftar === 'klien') S.agenda.forEach(a => { if (a.klien_id === id) a.klien_id = null; }); tutup(); gambar(); toast('Sudah dihapus.');
+}
+
+/* ---------- klik ---------- */
+const satu = (l, id) => S[l].find(x => x.id === id);
+const AK = {
+  tab: e => pindah(e.dataset.v), arsip: () => { S.arsip = !S.arsip; gambar(); }, tutup, ulang: () => masuk(), keluar: () => sb.auth.signOut(),
+  programbaru: () => formProgram(), programubah: () => formProgram(prog(S.tab)), klienbaru: () => formKlien(), klien: e => formKlien(satu('klien', e.dataset.id)), agendabaru: () => formAgenda(), agenda: e => formAgenda(satu('agenda', e.dataset.id)),
+  selesai: async e => { e.disabled = true; const { data, error } = await sb.from('prog_agenda').update({ status: 'selesai' }).eq('id', e.dataset.id).select(); if (error || !data.length) { e.disabled = false; return toast('Belum tersimpan. ' + (error ? error.message : 'Tidak ada izin.'), true); } Object.assign(satu('agenda', e.dataset.id), data[0]); gambar(); toast('Ditandai selesai.'); },
+  hapusklien: e => tanya('Hapus klien ini?', 'Data klien dihapus permanen. Jadwal dan penjualannya di Kasir tidak ikut terhapus. Kalau kerja samanya hanya berhenti, lebih baik ganti statusnya jadi Berhenti.', 'hapusklienya', e.dataset.id), hapusklienya: e => hapus('prog_klien', 'klien', e.dataset.id),
+  hapusagenda: e => tanya('Hapus jadwal ini?', 'Jadwal dihapus permanen dan tidak bisa dikembalikan.', 'hapusagendaya', e.dataset.id), hapusagendaya: e => hapus('prog_agenda', 'agenda', e.dataset.id)
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) AK[b.dataset.a](b); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.tirai')) tutup(); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (S.me && (h === 'semua' || prog(h))) pindah(h); });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && S.me && !$('.tirai') && !await muat()) { gambar(); muatKasir(); } });
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { S.me = null; layarLogin(); } });
+masuk();
+</script>
+</body>
+</html>
